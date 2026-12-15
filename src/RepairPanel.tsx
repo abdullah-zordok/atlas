@@ -34,12 +34,15 @@ export function RepairPanel({ trip, i, l, edit, begin, reset, locate }: Props) {
     trip.repairBack?.i === i && canUndoRepair(trip) ? trip.repairBack : null;
   const plan = review === key ? repairPlan(trip, i) : null;
   if (!review && !back && (!trip.transit || !stops.length)) return null;
-  const focus = () =>
+  const focus = () => {
+    const previous = document.activeElement;
     requestAnimationFrame(() => {
+      if (document.activeElement !== document.body && document.activeElement !== previous) return;
       const el = root.current;
       el?.focus({ preventScroll: true });
       el?.scrollIntoView({ block: "nearest" });
     });
+  };
   const open = () => {
     begin();
     set(key);

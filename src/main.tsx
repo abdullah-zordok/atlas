@@ -205,8 +205,10 @@ function App() {
         warn(true);
       }
   }, [s]);
+  const calendarReturn = useRef<string | undefined>(undefined);
   useEffect(() => {
-    window.onpopstate = () => {
+    window.onpopstate = (event) => {
+      calendarReturn.current = event.state?.calendarReview;
       route(location.pathname);
       pick(0);
       tell("");
@@ -214,7 +216,12 @@ function App() {
   }, []);
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.querySelector("main")?.focus();
+    const calendarButton = document.querySelector<HTMLButtonElement>(".agendaHead");
+    if (calendarButton && calendarReturn.current === calendarButton.dataset.trip) {
+      calendarButton.focus();
+      calendarButton.scrollIntoView({ block: "nearest" });
+    } else document.querySelector("main")?.focus();
+    calendarReturn.current = undefined;
     document.title =
       "ATLAS · " + (document.querySelector("h1")?.textContent || "Explore");
   }, [path]);

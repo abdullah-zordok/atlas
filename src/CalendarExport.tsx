@@ -64,6 +64,7 @@ export function CalendarExport({ trip, l, go, download }: Props) {
   function review(e: Entry) {
     const legacy = e.issue === "legacy",
       leg = e.k < 0;
+    history.replaceState({ ...history.state, calendarReview: trip.id }, "");
     go((legacy || leg ? "/transfers/" : "/plan/") + trip.id);
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -96,6 +97,7 @@ export function CalendarExport({ trip, l, go, download }: Props) {
     <div className="agenda">
       <button
         className="agendaHead"
+        data-trip={trip.id}
         aria-expanded={open}
         onClick={() => {
           allow("");
