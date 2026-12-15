@@ -1,0 +1,325 @@
+.ledger {
+  scroll-margin: 24px;
+  margin: 28px 0 38px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.bookHead,
+.bookHead > div,
+.bookHead h2,
+.account > div:first-child,
+.receipt > div,
+.settle > div,
+.member,
+.undoBook,
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bookHead,
+.account > div:first-child,
+.receipt > div,
+.member,
+.undoBook {
+  justify-content: space-between;
+}
+.bookHead h2,
+.ledger h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.bookHead h2 svg {
+  color: var(--blue);
+}
+.spending {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin: 14px 0 22px;
+  padding: 22px 4%;
+  background: linear-gradient(115deg, #083763, #005780);
+  border-radius: 16px;
+  color: white;
+}
+.spending > div {
+  flex: 1 0 auto;
+}
+.spending strong,
+.ledger small,
+.expenseForm small {
+  display: block;
+}
+.spending strong {
+  color: inherit;
+  font-size: clamp(18px, 2vw, 30px);
+  margin-top: 5px;
+}
+.spending span {
+  color: #d2efff;
+  font-weight: 650;
+}
+.spending meter,
+.spending small {
+  grid-column: 1/-1;
+  width: 100%;
+  color: #ecf7ff;
+}
+.spending meter {
+  height: 13px;
+  appearance: none;
+  background: none;
+}
+.spending meter::-webkit-meter-bar {
+  background: #ffffff38;
+  border: none;
+}
+.spending meter::-webkit-meter-optimum-value {
+  background: #58ded1;
+}
+.cash {
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.books {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+.books > div {
+  min-width: 0;
+}
+.account,
+.receipt {
+  border-bottom: 1px solid var(--edge);
+  padding: 15px 0;
+  break-inside: avoid;
+}
+.who {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  font-weight: 750;
+  vertical-align: middle;
+}
+.who i {
+  background: #e4f2ff;
+  color: var(--blue);
+  font-style: normal;
+  font-size: 13px;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.account small,
+.receipt small {
+  margin-top: 6px;
+  color: #415975;
+  font-size: 14px;
+}
+.teal {
+  color: #006d68;
+}
+.portion {
+  height: 5px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #edf3f8;
+  margin-top: 10px;
+}
+.portion i {
+  display: block;
+  height: 100%;
+  background: #008e86;
+}
+.settle,
+.undoBook,
+.noSpend {
+  background: #eff8ff;
+  padding: 16px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+.settle > div {
+  margin-top: 13px;
+}
+.settle .cash {
+  margin-inline-start: auto;
+  color: var(--blue);
+}
+.settle .who i {
+  background: white;
+}
+.ledger .receipt {
+  width: 100%;
+  max-width: none;
+  animation: none;
+  margin: 0;
+}
+.receipt > div:first-child {
+  font-size: 17px;
+  font-weight: 800;
+}
+.receipt small span:not(.who) {
+  display: inline-block;
+  margin-inline-end: 10px;
+  font-size: 13px;
+}
+.receipt .tools {
+  margin-top: 9px;
+  justify-content: flex-start;
+}
+.tools button {
+  font-size: 13px;
+  border: none;
+  background: var(--ice);
+}
+.expenseForm {
+  width: min(94%, 500px);
+  max-height: 90dvh;
+  padding: 22px;
+}
+.expenseForm form {
+  gap: 13px;
+}
+.expenseForm .bookHead button {
+  flex: 0 0 44px;
+}
+.expenseForm .bookHead h2 {
+  font-size: 18px;
+}
+.spending .cash {
+  font-size: inherit;
+}
+.spending.wide strong {
+  font-size: 16px;
+}
+.ledger .receipt > div:first-child .cash {
+  color: var(--blue);
+}
+.expenseForm label,
+.expenseForm input,
+.expenseForm select,
+.expenseForm form {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.expenseForm fieldset {
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 6px 12px;
+}
+.expenseForm legend {
+  font-size: 14px;
+  font-weight: 800;
+}
+.amountFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.amountFields button {
+  padding: 4px;
+}
+.member {
+  padding: 4px 0;
+}
+.member label:not(.btn, .search) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.member input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  accent-color: var(--blue);
+  flex: none;
+}
+.member > input {
+  width: 112px;
+}
+@media (max-width: 900px) {
+  .books {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .spending {
+    display: flex;
+  }
+  .spending > div:first-child {
+    width: 100%;
+  }
+  .spending strong {
+    font-size: 18px;
+  }
+  .spending > div:first-child strong {
+    font-size: 26px;
+  }
+}
+@media (max-width: 560px) {
+  .spending {
+    font-size: 13px;
+    padding: 16px;
+    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .spending > div:first-child {
+    width: 100%;
+  }
+  .spending > div:nth-child(3) {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+  }
+  .spending small {
+    font-size: 12px;
+  }
+  .ledger .bookHead > div {
+    width: 100%;
+  }
+  .ledger .bookHead > div button {
+    flex: auto;
+    padding-inline: 8px;
+  }
+  .expenseForm {
+    padding: 16px;
+  }
+  .ledger {
+    font-size: 14px;
+    margin-top: 20px;
+  }
+  .expenseForm input,
+  .expenseForm select {
+    font-size: 16px;
+    padding-inline: 9px;
+  }
+}
+@media print {
+  .books {
+    display: block;
+  }
+  .spending {
+    background: white;
+    color: black;
+    border: 1px solid;
+  }
+  .spending small,
+  .spending span {
+    color: black;
+  }
+  .settle > div,
+  .spending {
+    break-inside: avoid;
+  }
+  .ledger button {
+    display: none;
+  }
+}

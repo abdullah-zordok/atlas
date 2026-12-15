@@ -1,0 +1,280 @@
+.moveReview {
+  margin: 12px 0 20px;
+  display: grid;
+  gap: 14px;
+  border: 1px solid #cadde9;
+  border-radius: 14px;
+  padding: 20px;
+  background: #f3f9fd;
+  scroll-margin: 12px;
+  overflow-wrap: anywhere;
+}
+.moveTop,
+.moveTop b,
+.moveDates,
+.moveUndo,
+.moveLine,
+.moveChoice dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.moveTop b,
+.moveDates {
+  justify-content: flex-start;
+}
+.moveTop b {
+  font-size: 21px;
+}
+.moveReview small {
+  font-size: 14px;
+  color: #3a5368;
+  line-height: 1.65;
+}
+.moveTop > bdi {
+  font-size: 21px;
+  font-weight: 850;
+  color: #004d8c;
+}
+.moveDates {
+  align-items: end;
+}
+.moveDates button,
+.moveReview button {
+  min-height: 44px;
+}
+.moveLine {
+  border-top: 1px solid #cddfec;
+  padding-top: 12px;
+  color: #063862;
+}
+.moveLine span {
+  font-weight: 750;
+  color: #00599b;
+}
+.moveChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.moveChoice,
+.moveBlock {
+  background: white;
+  border: 1px solid #cbdeeb;
+  border-top: 4px solid #0360a0;
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.moveChoice:nth-child(2) {
+  border-top-color: #007d72;
+}
+.moveBlock,
+.moveUp,
+.moveReview [role="alert"] {
+  color: #962f21;
+}
+.moveBlock {
+  border-top-color: #b64333;
+}
+.moveReview h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.moveReview .moveSum {
+  font-weight: 850;
+  color: #003e73;
+  font-size: 27px;
+}
+.moveDiff {
+  color: #00615a;
+}
+.moveDiff,
+.moveUp {
+  font-weight: 750;
+  font-size: 15px;
+}
+.moveChoice dl {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  margin: 4px 0;
+}
+.moveChoice dd {
+  margin: 0;
+  font-weight: bold;
+}
+.moveChoice button {
+  margin-top: auto;
+}
+.moveReview details summary {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.moveReview details p {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.moveCompare > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 14px;
+  padding: 8px;
+  border-top: 1px solid #cadde9;
+}
+.moveCompare small {
+  display: block;
+}
+.moveCancel {
+  justify-self: start;
+}
+.moveUndo {
+  background: #def5ef;
+  border-radius: 10px;
+  padding: 8px;
+  color: #005d59;
+  font-weight: bold;
+}
+@media (max-width: 600px) {
+  .moveReview {
+    padding: 10px;
+    gap: 10px;
+  }
+  .moveReview small,
+  .moveChoice dl,
+  .moveReview details summary,
+  .moveReview details p {
+    font-size: 12px;
+  }
+  .moveTop b,
+  .moveTop > bdi {
+    font-size: 17px;
+  }
+  .moveDates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .moveDates label {
+    grid-column: 1/-1;
+  }
+  .moveDates input {
+    width: 100%;
+    min-width: 0;
+  }
+  .moveReview button {
+    font-size: 13px;
+    padding: 6px;
+    gap: 4px;
+  }
+  .moveLine,
+  .moveReview h3 {
+    font-size: 14px;
+  }
+  .moveChoices {
+    gap: 6px;
+  }
+  .moveChoice,
+  .moveBlock {
+    padding: 9px 7px;
+    font-size: 13px;
+  }
+  .moveChoice .moveSum {
+    font-size: 19px;
+  }
+  .moveDiff,
+  .moveUp {
+    font-size: 13px;
+  }
+  .moveChoice dl div {
+    gap: 4px;
+  }
+  .moveCompare > div {
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .moveReview .moveChoice button svg {
+    display: none;
+  }
+}
+
+.moveInactive {
+  background: #fff;
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.moveInactive > div {
+  padding-bottom: 8px;
+  font-size: 14px;
+}
+.moveInactive p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+  border-top: 1px solid #d6e4ee;
+  padding-top: 5px;
+}
+.moveInactive p span:last-child,
+.moveChoice bdi {
+  white-space: nowrap;
+}
+.moveReview details summary {
+  display: list-item;
+  min-height: 44px;
+  padding-block: 11px;
+}
+.moveReview .moveTop {
+  background: linear-gradient(108deg, #08365c, #006584);
+  color: #fff;
+  border-radius: 11px;
+  padding: 14px 16px;
+}
+.moveReview .moveTop small,
+.moveReview .moveTop bdi {
+  color: #fff;
+}
+.moveReview .moveChoice[data-mode="shift"] button.primary {
+  background: #006961;
+  border-color: #006961;
+  color: white;
+}
+.moveChoice dl div {
+  border-bottom: 1px solid #e5eef4;
+  padding-bottom: 4px;
+}
+@media (max-width: 600px) {
+  .moveReview .moveTop {
+    padding: 10px;
+    gap: 5px;
+  }
+  .moveReview .moveTop b,
+  .moveReview .moveTop bdi {
+    font-size: 16px;
+  }
+  .moveReview.moveWide .moveChoices {
+    grid-template-columns: 1fr;
+  }
+  .moveReview.moveWide .moveCompare > div {
+    grid-template-columns: 1fr;
+  }
+  .moveReview .moveChoice {
+    gap: 4px;
+  }
+  .moveChoice dl div {
+    padding-bottom: 2px;
+  }
+  .moveReview:lang(ar) .moveChoice {
+    line-height: 1.6;
+  }
+  .moveChoice dl {
+    line-height: 1.65;
+  }
+  .moveReview .moveDates button {
+    white-space: nowrap;
+  }
+}

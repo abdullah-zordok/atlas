@@ -1,0 +1,30 @@
+{
+  "name": "atlas-travel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test qa/domain.mjs",
+    "smoke": "node qa/smoke.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "d3-geo": "^3.1.1",
+    "lucide-react": "^0.560.0",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource-variable/noto-sans-arabic": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/d3-geo": "^3",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "playwright-core": "^1.57.0",
+    "world-atlas": "2.0.2",
+    "topojson-client": "^3",
+    "prettier": "^3.6.0"
+  }
+}

@@ -1,0 +1,171 @@
+.repair {
+  margin: 10px 12px 14px;
+  color: #123550;
+  font-size: 14px;
+  scroll-margin: 80px;
+  outline-offset: 3px;
+}
+.repairActions,
+.repairTitle b,
+.repairActions button,
+.repairStats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.repairActions,
+.repairStats {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.repairActions {
+  padding: 6px 12px;
+  background: #edf6fc;
+  border-radius: 12px;
+}
+.repairActions button {
+  color: #064b8c;
+  background: white;
+  min-height: 44px;
+  padding: 7px 12px;
+  font-size: 14px;
+  border: 1px solid #afcbe1;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.repairActions button:last-child {
+  background: #075fba;
+  color: white;
+  border-color: #075fba;
+}
+.repairReview {
+  border-radius: 16px;
+  border: 1px solid #c6dce9;
+  overflow: hidden;
+  background: white;
+}
+.repairTitle {
+  padding: 18px;
+  background-size: cover;
+  background-position: center;
+  color: white;
+  font-size: 18px;
+}
+.repairStats {
+  font-size: 14px;
+  margin-top: 14px;
+}
+.repairStats strong {
+  display: block;
+  color: white;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.repairReview p {
+  margin: 12px 16px;
+  color: #37536a;
+  line-height: 1.65;
+  font-size: 14px;
+}
+.repairLine {
+  display: grid;
+  grid-template-columns: 1fr 17% 17% 15%;
+  align-items: center;
+  padding: 12px 16px;
+  font-weight: 650;
+  border-bottom: 1px solid #dceaf3;
+  font-variant-numeric: tabular-nums;
+}
+.repairLine > :not(:first-child) {
+  text-align: center;
+}
+.repairLine small {
+  display: block;
+  color: #43627b;
+  font-size: 13px;
+  font-weight: 500;
+}
+.repairLine > bdi:nth-child(3) {
+  color: #06705f;
+}
+.repairLine > bdi:last-child {
+  color: #075fba;
+}
+.repairLabels {
+  background: #f2f8fc;
+  font-size: 13px;
+  padding-block: 8px;
+}
+@media (max-width: 600px) {
+  .repair {
+    margin: 8px;
+    font-size: 13px;
+  }
+  .repairActions {
+    padding: 6px;
+    gap: 4px;
+  }
+  .repairActions button {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .repairTitle {
+    padding: 14px 10px;
+    font-size: 16px;
+  }
+  .repairStats {
+    font-size: 13px;
+  }
+  .repairStats strong {
+    font-size: 17px;
+  }
+  .repairLine {
+    grid-template-columns: 1fr 18% 18% 15%;
+    padding: 10px 6px;
+  }
+  .repairLine small {
+    font-size: 12px;
+  }
+  .repairReview p {
+    font-size: 13px;
+    margin: 10px;
+  }
+}
+@media print {
+  .repair {
+    display: none;
+  }
+}
+.repairConflict {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  text-align: center;
+  background: #fff0ec;
+  color: #942e19;
+  font-size: 13px;
+  gap: 4px;
+  border-radius: 10px;
+  padding: 8px 4px;
+  margin: 8px 0;
+}
+.repairConflict bdi {
+  display: block;
+  font-weight: 800;
+  font-size: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.repairLine small bdi {
+  white-space: nowrap;
+}
+.repair:focus-visible {
+  outline: 2px solid #075fba;
+}
+.repairPair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.24em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

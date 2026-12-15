@@ -1,0 +1,221 @@
+.agenda {
+  border-radius: 16px;
+  margin-block: 16px;
+  border: 1px solid #c4dced;
+  overflow: hidden;
+  color: #112f49;
+  background: white;
+}
+.agenda button.agendaHead,
+.agenda button.agendaHead:hover:enabled {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: start;
+  background: linear-gradient(110deg, #043a68, #006e85);
+  color: white;
+  border: 0;
+  padding: 15px 19px;
+  border-radius: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.agendaHead span {
+  flex: 1;
+}
+.agendaHead small {
+  display: block;
+  color: #d1f7ff;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.agendaHead[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.agendaBody {
+  padding: 14px 18px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.agendaBody p {
+  margin: 0;
+  font-size: 14px;
+  color: #395571;
+  line-height: 1.6;
+}
+.agendaDays {
+  max-height: min(54vh, 470px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.agendaDays:empty {
+  display: none;
+}
+.agendaDate {
+  font-weight: 750;
+  padding: 8px 12px;
+  background: #e8f4ff;
+  color: #074977;
+  font-size: 14px;
+}
+.agendaEvent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #d9e6f1;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.agendaEvent small {
+  display: block;
+  color: #38556b;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.agendaEvent svg {
+  color: #06769a;
+  flex: none;
+  margin-top: 3px;
+}
+.agendaError {
+  color: #a03017;
+  font-weight: 700;
+  font-size: 14px;
+}
+.agendaBody button {
+  min-height: 44px;
+  background: white;
+  border: 1px solid #aacadb;
+  color: #004f94;
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 750;
+  justify-self: start;
+}
+.agendaEvent button {
+  margin-top: 5px;
+}
+.agendaBody button.agendaSave,
+.agendaBody button.agendaSave:hover:enabled {
+  background: #0758af;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  justify-self: stretch;
+  border: none;
+}
+.agendaBody .agendaSave:disabled {
+  background: #e5edf4;
+  color: #425d72;
+  opacity: 1;
+}
+.agendaBody label.agendaAllow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  color: #183e5c;
+  cursor: pointer;
+}
+.agendaAllow input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #0758af;
+}
+.agenda :focus-visible {
+  outline: 3px solid #0083b0;
+  outline-offset: -3px;
+}
+.agendaHead:focus-visible {
+  outline-color: white;
+}
+@media (max-width: 500px) {
+  .agendaBody {
+    padding: 12px;
+    gap: 9px;
+  }
+  .agenda button.agendaHead,
+  .agenda button.agendaHead:hover:enabled {
+    padding: 12px;
+    font-size: 16px;
+  }
+  .agendaEvent {
+    padding: 9px 4px;
+    gap: 6px;
+  }
+  .agendaEvent small {
+    font-size: 13px;
+  }
+  .agendaBody p {
+    font-size: 13px;
+  }
+}
+@media print {
+  .agenda {
+    display: none;
+  }
+}
+
+.agenda button.agendaHead:hover:enabled {
+  background: linear-gradient(110deg, #084779, #005c6e);
+}
+.agenda button.agendaHead {
+  justify-content: space-between;
+}
+.agendaBody label.agendaAllow input {
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+}
+.agendaEvent:has(.agendaError) {
+  border-inline-start: 3px solid #bd492e;
+  padding-inline-start: 10px;
+}
+.agendaEvent b {
+  overflow-wrap: anywhere;
+}
+.agendaEvent small bdi {
+  white-space: nowrap;
+}
+.agendaBody button.agendaSave:hover:enabled {
+  background: #064888;
+}
+@media (min-width: 900px) {
+  .agendaDays {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(365px, 100%), 1fr));
+    gap: 14px;
+  }
+  .agendaDays > div {
+    border: 1px solid #d4e5f1;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .agendaBody button.agendaSave {
+    justify-self: end;
+    min-width: 200px;
+  }
+}
+.agendaRepeat {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 12px;
+  color: #075671;
+  background: #ddf6fb;
+}
+.agendaDays > div {
+  align-self: start;
+}

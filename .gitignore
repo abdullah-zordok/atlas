@@ -1,0 +1,19 @@
+node_modules/
+dist/
+__pycache__/
+qa/review.png
+
+# Local builds, credentials and generated review files
+.vercel/
+.env*
+*.log
+*.tsbuildinfo
+*.pem
+*.key
+qa/**/*.png
+qa/**/*.jpg
+qa/**/*.webp
+qa/**/*.pdf
+qa/**/*.zip
+qa/**/*.ics
+qa/**/prior.csv

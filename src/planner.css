@@ -1,0 +1,674 @@
+.journey,
+.dayHead,
+.eventBody,
+.quick,
+.hours,
+.sketch figcaption,
+.sketch figcaption span,
+.vacant,
+.legend div,
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.journey {
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.journey img {
+  width: 42%;
+  height: 154px;
+  border-radius: 12px;
+}
+.journey h1 {
+  font-size: clamp(34px, 4vw, 59px);
+  margin: 6px 0 10px;
+}
+.journey > div {
+  min-width: 0;
+}
+.journey .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+.journey .eyebrow:lang(ar) {
+  letter-spacing: 0;
+}
+.tripRow img {
+  width: 110px;
+  height: 72px;
+  border-radius: 9px;
+}
+.tripRow > div {
+  margin-inline-end: auto;
+}
+.tripRow > img:first-child {
+  margin-inline-end: 5px;
+}
+.inner .back {
+  margin: 8px 0;
+}
+.settings summary {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 14px;
+}
+.settings .row {
+  padding-top: 2px;
+}
+.timeline {
+  border-top: 1px solid var(--edge);
+  padding: 20px 0 26px;
+}
+.dayHead {
+  margin-bottom: 16px;
+}
+.dayHead h2 {
+  margin-inline-end: auto;
+}
+.dayHead h2 span {
+  font-size: 16px;
+  letter-spacing: 0;
+  color: #506b80;
+  margin-inline-start: 12px;
+  font-weight: 600;
+}
+.dayHead bdi {
+  font-weight: 800;
+  font-size: 18px;
+}
+.dayHead button,
+.quick button,
+.routePanel button,
+.undo {
+  color: var(--blue);
+}
+.dayBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34%;
+  gap: 5%;
+}
+.event {
+  position: relative;
+  padding-block: 14px;
+}
+.event:before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 17px;
+  top: -12px;
+  bottom: -30px;
+  border-inline-start: 2px dashed #96b9d3;
+}
+.event:first-child:before {
+  top: 30px;
+}
+.event:last-child:before {
+  bottom: auto;
+  height: 58px;
+}
+.event:only-child:before {
+  display: none;
+}
+.marker {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-weight: 800;
+  position: relative;
+  flex: none;
+}
+.event:first-child .marker {
+  background: var(--red);
+}
+.eventInfo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-inline-end: auto;
+}
+.hours {
+  font-size: 14px;
+  color: var(--blue);
+  font-weight: 750;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 5px;
+}
+.eventInfo b {
+  font-size: 20px;
+}
+.eventInfo small {
+  font-size: 15px;
+}
+.quick {
+  align-items: end;
+  gap: 7px;
+}
+.quick select {
+  padding-inline: 9px;
+}
+.gap {
+  margin-inline-start: 48px;
+  margin-bottom: 14px;
+}
+.editor {
+  padding: 14px;
+  background: #f0f6fa;
+  margin: 12px 0 0;
+  margin-inline-start: 48px;
+  border-radius: 10px;
+}
+.editor label.lock {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.editor input[type="checkbox"] {
+  height: 20px;
+  width: 20px;
+  accent-color: var(--blue);
+}
+.sketch {
+  padding: 0;
+  overflow: hidden;
+  margin: 0;
+  background: #f2f8fc;
+}
+.sketch figcaption {
+  justify-content: space-between;
+  padding: 10px 13px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.sketch figcaption span {
+  gap: 7px;
+}
+.sketch > svg {
+  display: block;
+  width: 100%;
+  height: 176px;
+  direction: ltr;
+  background:
+    linear-gradient(90deg, #cfe1ef 1px, transparent 1px),
+    linear-gradient(#cfe1ef 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-color: #e4f1fa;
+}
+.sketch small {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.routePanel > button {
+  margin-top: 10px;
+  width: 100%;
+}
+.comparison {
+  padding: 14px 0;
+  line-height: 1.7;
+}
+.comparison > b {
+  color: var(--blue);
+}
+.comparison ol {
+  padding-inline-start: 24px;
+  font-size: 14px;
+}
+.comparison button.primary {
+  color: white;
+}
+.undo {
+  margin-top: 12px;
+}
+.vacant {
+  padding: 18px;
+  background: var(--ice);
+  border-radius: 8px;
+  margin-bottom: 0;
+}
+.vacant svg {
+  flex: none;
+}
+.distribution {
+  margin-block: 22px;
+}
+.metrics {
+  justify-content: space-between;
+  gap: 8px;
+}
+.metrics bdi {
+  font-size: clamp(16px, 2vw, 26px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.segments {
+  border-radius: 8px;
+  height: 18px;
+  overflow: hidden;
+  display: flex;
+  margin: 16px 0;
+  background: #e3eef5;
+}
+.tone0 {
+  background: #004e93;
+}
+.tone1 {
+  background: #169795;
+}
+.tone2 {
+  background: #80bde9;
+}
+.tone3 {
+  background: #091929;
+}
+.legend {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.legend div {
+  font-size: 14px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.legend bdi {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.legend span {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.printDay {
+  display: flow-root;
+}
+.printDay .sketch {
+  float: inline-end;
+  width: 32%;
+  margin-inline-start: 14px;
+}
+.printDay .sketch > svg {
+  height: 125px;
+}
+.addDock {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: white;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.place {
+  scroll-margin-top: 118px;
+}
+@media (max-width: 940px) {
+  .dayBody {
+    grid-template-columns: minmax(0, 1fr) 36%;
+    gap: 3%;
+  }
+  .quick button {
+    padding: 0 10px;
+  }
+  .eventBody {
+    gap: 9px;
+  }
+  .eventInfo b {
+    font-size: 17px;
+  }
+  .legend {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sketch > svg {
+    height: 150px;
+  }
+}
+@media (max-width: 700px) {
+  .inner .back {
+    margin: 0;
+  }
+  .intro {
+    margin-bottom: 5px;
+  }
+  .intro h1 {
+    margin: 2px 0;
+    font-size: 38px;
+  }
+  .intro p {
+    margin: 4px 0 9px;
+  }
+  .intro img {
+    height: 120px;
+  }
+  .addDock h2 {
+    font-size: 18px;
+  }
+  .addDock label:not(.btn, .search) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .addDock button {
+    width: 100%;
+  }
+  .journey {
+    margin-bottom: 12px;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .journey img {
+    width: 32%;
+    height: 122px;
+  }
+  .journey h1,
+  .journey h1:lang(ar) {
+    font-size: 30px;
+    margin: 4px 0;
+  }
+  .journey .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .journey small {
+    font-size: 11px;
+  }
+  .bar {
+    align-items: center;
+    gap: 8px;
+  }
+  .bar > div:first-child {
+    flex: 1;
+  }
+  .bar strong {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+  .bar label:not(.btn, .search) {
+    display: flex;
+    align-items: center;
+  }
+  .bar input[type="number"] {
+    width: 64px;
+  }
+  .bar button.primary {
+    flex: 1;
+    font-size: 13px;
+  }
+  .dayBody {
+    display: block;
+  }
+  .dayHead {
+    gap: 7px;
+    margin-bottom: 5px;
+  }
+  .dayHead h2 {
+    font-size: 21px;
+  }
+  .dayHead h2 span {
+    display: block;
+    margin: 2px 0;
+    font-size: 13px;
+  }
+  .dayHead button {
+    padding-inline: 9px;
+    font-size: 13px;
+    gap: 3px;
+  }
+  .dayHead bdi {
+    font-size: 15px;
+  }
+  .timeline {
+    padding: 14px 0;
+  }
+  .eventBody {
+    flex-wrap: wrap;
+    gap: 6px 11px;
+  }
+  .eventInfo {
+    width: calc(100% - 48px);
+  }
+  .quick {
+    margin-inline-start: 47px;
+  }
+  .quick label:not(.btn, .search) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .quick select {
+    padding: 0 5px;
+  }
+  .quick button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .gap {
+    margin-block: 0 9px;
+  }
+  .editor {
+    margin: 8px 0 0;
+    padding: 10px;
+    position: relative;
+  }
+  .sketch > svg {
+    height: 132px;
+  }
+  .metrics > div {
+    min-width: 0;
+  }
+  .metrics small {
+    font-size: 12px;
+  }
+  .legend div {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tripRow img {
+    height: 60px;
+    width: 80px;
+  }
+  .tripRow > div {
+    width: calc(100% - 100px);
+  }
+  .printDay .sketch {
+    float: none;
+    width: 100%;
+    margin: 0 0 10px;
+  }
+}
+@media print {
+  * {
+    print-color-adjust: exact;
+  }
+  .journey img {
+    height: 95px;
+  }
+  .journey h1 {
+    font-size: 28px;
+  }
+  .printDay .sketch {
+    width: 32%;
+    float: inline-end;
+  }
+  .printDay .sketch > svg {
+    height: 89px;
+  }
+  .legend {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .distribution {
+    break-inside: avoid;
+    margin: 10px 0;
+  }
+  .metrics bdi {
+    font-size: 16px;
+  }
+  .printDay p {
+    font-size: 12px;
+  }
+  .sketch small,
+  .sketch figcaption,
+  .legend div {
+    font-size: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  }
+  .bar label:not(.btn, .search) {
+    justify-self: end;
+  }
+  .bar button.primary:only-of-type {
+    grid-column: 1/-1;
+  }
+  .bar button {
+    padding-inline: 9px;
+  }
+  .bar > div:first-child {
+    width: 100%;
+  }
+  .bar strong {
+    font-size: 20px;
+  }
+  .bar button.primary {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .bar button.primary svg {
+    flex: none;
+  }
+  .editor {
+    margin-inline: 0;
+  }
+  .journey img {
+    object-position: 34% top;
+  }
+  .tripRow > div {
+    min-width: 0;
+  }
+}
+.timeline:has(.event:only-child) .sketch > svg {
+  height: 118px;
+}
+.routePanel .sketch figcaption bdi {
+  white-space: nowrap;
+}
+.hours bdi,
+.printDay p bdi:first-of-type {
+  direction: ltr;
+}
+.printDay p {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 701px) {
+  .timeline:has(.event:only-child) .dayBody {
+    align-items: center;
+  }
+}
+@media print {
+  .printDay .sketch > svg {
+    height: 95px;
+  }
+  .printDay {
+    break-inside: avoid;
+  }
+  .printDay .sketch {
+    margin-bottom: 4px;
+  }
+}
+.sketch figcaption svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  background: none;
+}
+.bar strong bdi,
+.dayHead bdi {
+  display: inline-block;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+.dayHead,
+.quick {
+  flex-wrap: wrap;
+}
+.dayHead h2,
+.dayHead button,
+.quick button {
+  flex-shrink: 0;
+}
+.quick button,
+.quick select {
+  white-space: nowrap;
+}
+.bar strong,
+.dayHead bdi {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 700px) {
+  .bar.longTotal > div:first-child,
+  .bar.longTotal > label {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .bar.longTotal strong {
+    font-size: 17px;
+  }
+  .metrics {
+    flex-wrap: wrap;
+  }
+  .metrics bdi,
+  .legend bdi {
+    white-space: nowrap;
+  }
+  .metrics > div {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .budgetDay .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .budgetDay input {
+    width: 100%;
+  }
+  .quick {
+    margin-inline-start: 47px;
+  }
+  .quick button {
+    padding-inline: 10px;
+  }
+  .quick select {
+    min-width: 78px;
+  }
+  .sketch figcaption {
+    font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  .dayHead button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .quick button {
+    padding-inline: 7px;
+  }
+  .quick label:not(.btn, .search) {
+    gap: 4px;
+  }
+}

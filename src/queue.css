@@ -1,0 +1,391 @@
+.queue {
+  clear: both;
+  overflow-wrap: anywhere;
+  margin: 18px 0;
+  border: 1px solid #c1d5e4;
+  border-radius: 16px;
+  overflow: hidden;
+  scroll-margin: 14px;
+}
+.qHead,
+.qLine,
+.qFields,
+.qLegend,
+.qChoices,
+.qRange,
+.qDiff,
+.scheduled,
+.busyTimes,
+.busyTimes span,
+.ticks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.qHead {
+  background: #073e70;
+  color: white;
+  padding: 16px 20px;
+}
+.qHead img {
+  width: 72px;
+  height: 64px;
+  flex: none;
+  border-radius: 9px;
+}
+.qHead h3 {
+  font-size: 21px;
+  margin: 3px 0 0;
+}
+.qHead small {
+  color: #d9f1ff;
+}
+.qHead > b {
+  margin-inline-start: auto;
+  font-size: 14px;
+  background: #ffffff17;
+  padding: 8px 12px;
+  border-radius: 22px;
+}
+.qEntry + .qEntry {
+  border-top: 1px solid var(--edge);
+}
+.qLine {
+  padding: 17px 20px;
+  justify-content: space-between;
+}
+.qLine b {
+  font-size: 18px;
+}
+.scheduled {
+  font-weight: 750;
+  font-size: 15px;
+  color: #006b62;
+  gap: 6px;
+}
+.chooser {
+  padding: 16px 20px;
+  background: #f5f9fc;
+  border-top: 1px solid var(--edge);
+}
+.qFields {
+  align-items: end;
+  margin-bottom: 18px;
+}
+.qFields label:not(.btn, .search) {
+  min-width: 0;
+}
+.qFields small {
+  margin-inline-start: auto;
+  padding-bottom: 10px;
+}
+.qBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 26px;
+  margin-bottom: 12px;
+}
+.qLegend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.qLegend span:before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background: #004e93;
+}
+.qLegend span:nth-child(2):before,
+.qRail .blocked {
+  background: repeating-linear-gradient(125deg, #aabfce 0 3px, #d0dfe8 3px 6px);
+}
+.qLegend span:nth-child(3):before,
+.qRail .proposed {
+  background: #008378;
+}
+.qRail {
+  height: 38px;
+  position: relative;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 12px 0 5px;
+  background: repeating-linear-gradient(
+    to right,
+    #d4e5ee 0 1px,
+    #e7f0f6 1px calc(100% / 24)
+  );
+}
+.qRail i {
+  position: absolute;
+  height: 100%;
+  background: #004e93;
+  border-inline: 1px solid white;
+}
+.ticks {
+  font-size: 12px;
+  justify-content: space-between;
+  color: #405c72;
+  gap: 0;
+}
+.busyTimes {
+  margin-top: 13px;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.busyTimes span {
+  gap: 5px;
+}
+.busyTimes bdi {
+  font-weight: 750;
+}
+.qBody h4 {
+  margin: 18px 0 9px;
+  font-size: 14px;
+}
+.qChoices {
+  gap: 7px;
+}
+.qChoices button {
+  color: var(--blue);
+  padding: 0 12px;
+}
+.qChoices button[aria-pressed="true"] {
+  background: #00786e;
+  color: white;
+  border-color: #00786e;
+}
+.qCompare {
+  padding: 16px;
+  border-radius: 13px;
+  background: white;
+  border: 1px solid #c6dbe7;
+}
+.qRange {
+  color: #006c61;
+  font-size: 19px;
+  font-weight: 850;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.qRange span {
+  font-size: 14px;
+}
+.qDiff {
+  font-size: 14px;
+  gap: 7px;
+  padding: 7px 0;
+  border-top: 1px solid #e0ebf1;
+}
+.qDiff span {
+  margin-inline-end: auto;
+}
+.qDiff bdi:last-child {
+  font-weight: 800;
+}
+.qCompare button {
+  width: 100%;
+  margin-top: 12px;
+}
+.qError {
+  padding: 14px;
+  margin: 0 12px 14px;
+  background: #fff2f2;
+  color: #992b24;
+  border-radius: 10px;
+  font-size: 15px;
+  align-self: start;
+}
+@media (max-width: 870px) {
+  .qBody {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .qFields small {
+    margin: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 540px) {
+  .qHead,
+  .qLine,
+  .chooser,
+  .qCompare {
+    padding: 12px;
+  }
+  .qHead h3 {
+    font-size: 17px;
+  }
+  .qHead img {
+    width: 50px;
+    height: 50px;
+  }
+  .qHead > b {
+    margin: 0;
+    font-size: 12px;
+    padding: 4px 9px;
+  }
+  .qHead,
+  .qLine,
+  .qFields,
+  .qLegend {
+    gap: 8px;
+  }
+  .qLine b {
+    font-size: 16px;
+  }
+  .qLine button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .qFields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    margin-bottom: 12px;
+  }
+  .qFields select,
+  .qFields input {
+    padding: 0 5px;
+    font-size: 13px;
+    width: 100%;
+  }
+  .qFields small {
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .qLegend {
+    justify-content: space-between;
+  }
+  .qLegend span,
+  .busyTimes,
+  .chooser small,
+  .qLine small,
+  .qHead small {
+    font-size: 12px;
+  }
+  .qChoices button {
+    flex: 1;
+    padding: 0 8px;
+  }
+  .qRange {
+    gap: 5px;
+    font-size: 16px;
+  }
+  .qDiff,
+  .qRange span {
+    font-size: 13px;
+  }
+  .flexPanel .visitLine {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 4px;
+    font-size: 13px;
+  }
+  .flexPanel .visitLine small {
+    grid-column: 1/-1;
+    line-height: 1.7;
+    font-size: 12px;
+  }
+  .flexPanel .visitLine bdi {
+    white-space: nowrap;
+  }
+  .flexPanel .flexTotals {
+    line-height: 1.65;
+    font-size: 13px;
+  }
+}
+@media print {
+  .queue {
+    break-inside: avoid;
+  }
+  .queue .chooser,
+  .queue button,
+  .queue img {
+    display: none;
+  }
+  .queue .qHead,
+  .queue .qHead small {
+    background: white;
+    color: black;
+  }
+  .queue .qHead,
+  .queue .qLine {
+    padding: 6px;
+  }
+}
+
+.qRange bdi,
+.scheduled bdi,
+.busyTimes bdi,
+.qDiff bdi {
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .qHead {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 11px 10px;
+  }
+  .qHead img {
+    width: 46px;
+    height: 48px;
+  }
+  .qHead h3 {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .qHead small {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .qHead > b {
+    text-align: center;
+    max-width: 87px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .queue
+    :is(
+      .qLine,
+      .qLegend,
+      .busyTimes,
+      .qChoices,
+      .qFields,
+      .qDiff,
+      .qRange,
+      small,
+      h4
+    ) {
+    line-height: 1.55;
+  }
+  .qFields {
+    margin-bottom: 9px;
+  }
+  .qRail {
+    height: 30px;
+    margin-top: 9px;
+  }
+  .busyTimes {
+    margin-top: 9px;
+  }
+  .qBody h4 {
+    margin: 11px 0 6px;
+  }
+  .qCompare {
+    padding: 10px;
+  }
+  .qDiff {
+    padding: 5px 0;
+  }
+  .qLine {
+    padding-block: 9px;
+  }
+  .qDiff bdi {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,351 @@
+.reconcile {
+  border: 1px solid #bcd4e3;
+  border-radius: 16px;
+  margin: 18px 0 25px;
+  scroll-margin: 14px;
+  background: white;
+}
+.reconcileTop,
+.pair,
+.settleAmount,
+.recordActions,
+.pairLeft,
+.receipt .receiptShares > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.reconcileTop {
+  background: #073b60;
+  color: white;
+  padding: 20px;
+  border-radius: 15px 15px 0 0;
+  gap: 14px 24px;
+}
+.reconcileTop > div:first-child {
+  flex: 1 1 290px;
+}
+.reconcileTop small {
+  color: #d8eeff;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.reconcileTop .cash {
+  font-size: 22px;
+}
+.reconcileTop .outstanding .cash {
+  color: #7bffe4;
+}
+.settleGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 18px;
+}
+.settleGrid > div {
+  margin: 0;
+  padding: 14px;
+}
+.reconcile article {
+  padding: 13px 0;
+  border-bottom: 1px solid #cedfeb;
+  break-inside: avoid;
+}
+.reconcile article:last-child {
+  border: none;
+  padding-bottom: 0;
+}
+.reconcile .who {
+  max-width: 100%;
+  min-width: 0;
+}
+.reconcile .who bdi {
+  min-width: 0;
+}
+.pair {
+  gap: 8px;
+}
+.pair > .cash {
+  margin-inline-start: auto;
+  color: #064f89;
+}
+.reconcile button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.reconcile article button {
+  margin-top: 7px;
+  color: #004e8a;
+}
+.reconcile .settle article button {
+  background: white;
+  border-color: #91b9d5;
+}
+.recordLog small,
+.balancePreview small {
+  color: #456074;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.recordLog h3 {
+  margin-bottom: 7px;
+}
+.voided .pair {
+  color: #526172;
+  text-decoration: line-through;
+}
+.recordStatus,
+.pairLeft {
+  margin: 0;
+  background: #e0f7ef;
+  color: #00554c;
+  padding: 10px 16px;
+  font-weight: bold;
+}
+.settleForm {
+  padding: 18px;
+  gap: 12px;
+  background: #f0f7fc;
+  border-bottom: 1px solid #bed6e5;
+}
+.settleAmount {
+  align-items: end;
+}
+.settleAmount label {
+  flex: 1;
+  min-width: 110px;
+}
+.settleAmount input {
+  width: 100%;
+  min-width: 0;
+  font-size: 17px;
+}
+.settleForm [role="alert"] {
+  color: #a13125;
+}
+.balancePreview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.balancePreview > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  padding: 14px;
+  border: 1px solid #c3dbe9;
+  border-radius: 12px;
+  gap: 9px;
+}
+.balancePreview .who {
+  grid-column: 1/-1;
+}
+.balancePreview > div > div:last-child {
+  color: #006860;
+}
+.pairLeft {
+  border-radius: 8px;
+  justify-content: space-between;
+}
+.ledger .receipt .receiptShares {
+  display: grid;
+  gap: 3px;
+}
+.ledger .receipt .receiptShares > span {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 4px 0;
+  border-bottom: 1px dashed #dbe5ee;
+}
+@media (max-width: 850px) {
+  .settleGrid,
+  .balancePreview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settleGrid {
+    gap: 6px;
+    padding: 10px;
+  }
+  .reconcileTop {
+    gap: 10px 22px;
+    padding: 14px;
+  }
+  .reconcileTop small {
+    font-size: 13px;
+  }
+  .reconcileTop .cash {
+    font-size: 18px;
+  }
+  .balancePreview > div {
+    padding: 10px;
+  }
+  .settleForm,
+  .settleGrid > div {
+    padding: 11px;
+  }
+  .reconcile button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .balancePreview b {
+    font-size: 13px;
+  }
+  .balancePreview .cash {
+    display: block;
+  }
+  .settleGrid article > button {
+    width: 100%;
+  }
+  .pair {
+    gap: 6px;
+  }
+}
+@media print {
+  .reconcileTop {
+    background: white;
+    color: black;
+    break-inside: avoid;
+  }
+  .reconcileTop small,
+  .reconcileTop .outstanding .cash {
+    color: black;
+  }
+  .reconcile button,
+  .settleForm,
+  .recordStatus {
+    display: none;
+  }
+  .settleGrid {
+    display: block;
+  }
+  .reconcile h3 {
+    break-after: avoid;
+  }
+}
+
+.reconcile .pairLeft {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.pairLeft > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: baseline;
+}
+.pairLeft > div + div {
+  padding-top: 5px;
+  border-top: 1px solid #b4dcd5;
+}
+.reconcile label.repeatAck {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  min-height: 44px;
+  background: #ffeae8;
+  color: #86271b;
+  border-radius: 10px;
+}
+.repeatAck input {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  flex-shrink: 0;
+}
+.balancePreview > div > div:last-child b {
+  color: #00635b;
+}
+.reconcile button:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .reconcile .balancePreview b .cash {
+    display: inline-block;
+  }
+  .reconcile .balancePreview > div {
+    gap: 5px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .balancePreview > div > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .balancePreview b {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: baseline;
+  }
+  .reconcileTop {
+    gap: 8px 20px;
+  }
+  .reconcile .pairLeft {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .reconcile .settleForm {
+    gap: 9px;
+  }
+  .reconcile .recordActions button {
+    flex: 1 1 auto;
+  }
+  .reconcile .pair .who {
+    font-size: 13px;
+  }
+  .reconcile .pair {
+    gap: 5px;
+  }
+  .reconcileTop h3 {
+    font-size: 17px;
+  }
+  .reconcileTop small {
+    font-size: 12px;
+  }
+}
+@media print {
+  .reconcileTop .cash {
+    font-size: 17px;
+  }
+  .reconcileTop {
+    break-after: avoid;
+  }
+  .reconcile .recordLog h3 {
+    break-after: avoid;
+  }
+}
+
+.reconcile article {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  animation: none;
+}
+.reconcile .pairLeft {
+  justify-content: stretch;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.reconcile .pairLeft > div + div {
+  border-top: none;
+  padding-top: 0;
+  border-inline-start: 1px solid #a9d4cc;
+  padding-inline-start: 16px;
+}
+@media (max-width: 650px) {
+  .reconcile .pairLeft {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .reconcile .pairLeft > div + div {
+    border-inline-start: none;
+    padding-inline-start: 0;
+    border-top: 1px solid #a9d4cc;
+    padding-top: 5px;
+  }
+}
