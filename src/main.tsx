@@ -58,6 +58,9 @@ import { Globe } from "./Globe";
 import { canUndoRepair } from "./repair";
 import Ledger from "./Ledger.tsx";
 import { minimum } from "./ledger.ts";
+import { mountCloud } from "../cloud/client.ts";
+import { snapshot } from "./snapshot.ts";
+let replacing = false;
 const key = "atlas.v1";
 type Store = {
   version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
@@ -158,7 +161,7 @@ function App() {
   const synced = useRef<Store | null>(null);
   useEffect(() => {
     const refresh = (event: StorageEvent) => {
-      if (event.key !== key || !event.newValue || bad) return;
+      if (event.key !== key || bad || replacing) return;
       try {
         const fresh = load();
         synced.current = fresh;
@@ -171,7 +174,7 @@ function App() {
     return () => window.removeEventListener("storage", refresh);
   }, []);
   useEffect(() => {
-    if (synced.current === s) return;
+    if (replacing || synced.current === s) return;
     if (!bad)
       try {
         localStorage.setItem(
@@ -1505,3 +1508,26 @@ function PointMap({ c, l }: { c: Destination; l: number }) {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+
+function replaceWorkspace(value: Store | null) {
+  if (value) localStorage.setItem(key, JSON.stringify(value));
+  else localStorage.removeItem(key);
+  replacing = true;
+  if (!value || /^\/(plan|transfers)\//.test(location.pathname)) {
+    history.replaceState(null, "", value?.active ? "/plan/" + value.active : "/");
+  }
+}
+
+mountCloud({
+  capture: () => snapshot(load()),
+  restore: (state) => replaceWorkspace(snapshot(state)),
+  reset: () => replaceWorkspace(null),
+  summary: (state) => {
+    const row = state.summary?.find((v: { tripId: string }) => v.tripId === state.active);
+    const ar = document.documentElement.lang === "ar";
+    if (!row) return ar ? "لا رحلات" : "No trips";
+    const money = new Intl.NumberFormat(ar ? "ar" : "en", { style: "currency", currency: row.currency });
+    return (ar ? "المخطط " : "Planned ") + money.format(row.planned) +
+      (ar ? " · المنفق " : " · Spent ") + money.format(row.spentCents / 100);
+  },
+});

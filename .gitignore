@@ -17,3 +17,5 @@ qa/**/*.pdf
 qa/**/*.zip
 qa/**/*.ics
 qa/**/prior.csv
+
+server/handler.mjs
