@@ -1,0 +1,170 @@
+.routeThumb { display: none; }
+
+@media screen {
+  /* City photographs use one crop in both reading directions. */
+  .directory .strip {
+    gap: clamp(10px, 1.15vw, 18px);
+    margin-top: 18px;
+  }
+  .directory .strip button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    border-radius: 14px;
+    padding: 0;
+    align-items: start;
+    overflow: hidden;
+  }
+  .directory .strip img {
+    width: 100%;
+    height: clamp(90px, 8vw, 124px);
+    border-radius: 0;
+    object-fit: cover;
+  }
+  .directory .strip button > span {
+    padding: 10px 14px 12px;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .directory .strip .chosen:after {
+    inset-block-start: 9px;
+    inset-inline-end: 9px;
+    box-shadow: 0 0 0 2px white;
+  }
+  .directory .strip .chosen img {
+    border: 2px solid var(--blue);
+    border-bottom: none;
+    border-radius: 13px 13px 0 0;
+  }
+  .chain .routeThumb {
+    display: block;
+    width: 52px;
+    height: 50px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex: none;
+  }
+  .book .chain > :is(button, div) {
+    flex-basis: 205px;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  .chain > :is(button, div) > div { min-width: 0; overflow-wrap: anywhere; }
+  .book .atlasBoard { gap: 10px; }
+  .atlasBoard > :is(.cityMap,.cityPoster) {
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  .eventBody {
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    padding: 14px;
+    background: white;
+    position: relative;
+  }
+  .timeline .event { padding-block: 6px; }
+  .timeline .event:first-child:before { display: none; }
+  .timeline .event:before { inset-inline-start: 32px; top: -6px; bottom: 6px; height: auto; }
+  .timeline button.legInfo { margin: 10px 0 14px 0; margin-inline-start: 55px; }
+  .timeline .event:first-child { padding-top: 0; }
+  .dayBody .routePanel { min-width: 0; }
+  .dayBody .sketch > svg { height: auto; aspect-ratio: 336 / 212; }
+  .dayBody .sketch figcaption { background: white; padding: 14px; }
+  .dayBody .sketch small { padding: 10px 14px; margin: 0; }
+  .dayBody .editor { margin-inline-start: 0; }
+  .timeline:has(.event:only-child) .sketch > svg { height: 125px; }
+  .timeline .dayHead { margin-bottom: 12px; }
+}
+@media screen and (min-width: 941px) {
+  /* The map determines the height of the city panel. */
+  .book:has(.atlasBoard) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 14px;
+    row-gap: 12px;
+  }
+  .paperBook:has(.atlasBoard) { grid-template-rows: 1fr auto; }
+  .book:has(.atlasBoard) > * { grid-column: 1 / -1; min-width: 0; }
+  .book:has(.atlasBoard) .bookTop { margin-bottom: 0; }
+  .book:has(.atlasBoard) .atlasBoard { display: contents; }
+  .book:has(.atlasBoard) .cityMap {
+    grid-column: 1;
+    grid-row: span 2;
+    width: 100%;
+  }
+  .book:has(.atlasBoard) .cityPoster {
+    grid-column: 2;
+    padding: 18px 22px;
+  }
+  .book:has(.atlasBoard) > .chain {
+    grid-column: 2;
+    padding: 0;
+    align-self: end;
+    align-items: stretch;
+  }
+  .book .chain > :is(button, div) {
+    flex: 1 0 45%;
+    gap: 9px;
+    padding: 7px;
+    font-size: 15px;
+  }
+  .book .chain .routeThumb { width: 44px; height: 48px; }
+  .book .chain:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 120px;
+    gap: 6px;
+  }
+  .book .chain:has(> :nth-child(3)) > :is(button, div) { padding: 4px 6px; gap: 6px; }
+  .book .chain:has(> :nth-child(3)) .routeThumb { height: 42px; width: 36px; }
+  .book .chain span { width: 24px; height: 24px; font-size: 13px; }
+  .book .chain small { line-height: 1.3; }
+  .book:has(.atlasBoard) .management { grid-column: 1; align-self: center; }
+  .book:has(.atlasBoard) .management + .timesLink { grid-column: 2; }
+  .book .timesLink, .book .connection { margin: 0; }
+  .book .timesLink { gap: 8px; align-content: center; }
+  .timeline .dayBody { grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr); gap: 24px; }
+  .timeline .dayBody > div:first-child { min-width: 0; }
+  .timeline .eventBody { padding-block: 18px; }
+  .timeline .dayBody .quick { gap: 6px; }
+  .timeline .routePanel { align-self: start; }
+  .timeline > .transit:not(:has(.transitEditor)):has(+ .flexDay):not(:has(+ .flexDay .flexPanel)),
+  .timeline > .transit:not(:has(.transitEditor)) + .flexDay:not(:has(.flexPanel)) {
+    display: inline-block;
+    vertical-align: middle;
+    margin: 0 0 18px;
+    margin-inline-end: 10px;
+  }
+  .stays .nightStrip:has(li:only-child) li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-inline: 16px;
+  }
+  .nightStrip:has(li:only-child) li bdi { margin-inline-start: auto; }
+  .stays .stayRow:not(.largeStay) {
+    grid-template-columns: 135px minmax(145px, 1.25fr) minmax(145px, 1fr) minmax(94px, auto) auto;
+  }
+  .stays .stayRow:not(.largeStay) img { width: 135px; height: 78px; }
+  .tripRow img, .tryTrip img { width: 148px; height: 88px; object-fit: cover; }
+}
+@media screen and (min-width: 701px) and (max-width: 940px) {
+  .book .chain { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dayBody .eventBody { flex-wrap: wrap; }
+  .dayBody .quick { flex-basis: 100%; margin-inline-start: 48px; }
+  .timeline .dayBody { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+}
+@media screen and (max-width: 700px) {
+  .directory .strip img { height: clamp(80px, 24vw, 118px); }
+  .directory .strip button > span { padding: 9px 10px; font-size: 15px; }
+  .book .chain > :is(button, div) { gap: 6px; padding: 6px; }
+  .book .chain .routeThumb { width: clamp(32px, 10vw, 46px); height: 44px; }
+  .book .chain span { width: 21px; height: 21px; }
+  .timeline .eventBody { padding: 12px 10px; gap: 8px 10px; }
+  .timeline .event:before { inset-inline-start: 28px; }
+  .timeline button.legInfo { margin-inline-start: 42px; max-width: calc(100% - 42px); }
+  .dayBody .routePanel { margin-top: 10px; }
+}

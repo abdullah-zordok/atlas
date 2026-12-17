@@ -60,6 +60,12 @@ import Ledger from "./Ledger.tsx";
 import { minimum } from "./ledger.ts";
 import { mountCloud } from "../cloud/client.ts";
 import { snapshot } from "./snapshot.ts";
+import "./reading.css";
+import "./composition.css";
+import "./actions.css";
+import "./access.css";
+import "./daily.css";
+import { CloudDock } from "./CloudDock";
 let replacing = false;
 const key = "atlas.v1";
 type Store = {
@@ -119,7 +125,11 @@ function download(name: string, data: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-function Photo({ c, small = false }: { c: Destination; small?: boolean }) {
+function Photo({ c, small = false, preview = false }: {
+  c: Destination;
+  small?: boolean;
+  preview?: boolean;
+}) {
   const [fail, set] = useState(false);
   return fail && small ? (
     <MapPin size={25} />
@@ -128,6 +138,7 @@ function Photo({ c, small = false }: { c: Destination; small?: boolean }) {
   ) : (
     <img
       data-city={c.slug}
+      onLoad={preview ? (e) => { e.currentTarget.dataset.ready = "true"; } : undefined}
       alt={c.name[document.documentElement.lang === "ar" ? 1 : 0]}
       src={"/" + c.slug + (small ? "-sm" : "") + ".webp"}
       srcSet={
@@ -145,6 +156,7 @@ function App() {
     [path, route] = useState(location.pathname),
     [problem, warn] = useState(bad),
     [msg, tell] = useState(""),
+    [importNote, setImportNote] = useState<"invalid" | "large" | "success" | "reading" | null>(null),
     [which, pick] = useState(0),
     [q, search] = useState(""),
     [filters, filter] = useState(["", "", ""]);
@@ -211,6 +223,7 @@ function App() {
   const calendarReturn = useRef<string | undefined>(undefined);
   useEffect(() => {
     window.onpopstate = (event) => {
+      setImportNote(null);
       calendarReturn.current = event.state?.calendarReview;
       route(location.pathname);
       pick(0);
@@ -223,12 +236,13 @@ function App() {
     if (calendarButton && calendarReturn.current === calendarButton.dataset.trip) {
       calendarButton.focus();
       calendarButton.scrollIntoView({ block: "nearest" });
-    } else document.querySelector("main")?.focus();
+    } else document.querySelector("main")?.focus({ preventScroll: true });
     calendarReturn.current = undefined;
     document.title =
       "ATLAS · " + (document.querySelector("h1")?.textContent || "Explore");
   }, [path]);
   function go(url: string) {
+    setImportNote(null);
     if (location.pathname !== url) history.pushState({}, "", url);
     route(url);
     pick(0);
@@ -480,32 +494,41 @@ function App() {
     </label>
   );
   const importer = (
+    <>
     <label className="btn upload">
       <Upload size={17} />
-      {t("Import JSON", "استيراد JSON")}
+      {importNote === "reading" ? t("Reading…", "جارٍ القراءة…") : t("Import JSON", "استيراد JSON")}
       <input
         type="file"
         accept=".json"
+        disabled={importNote === "reading"}
         onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
           if (!file) return;
+          if (file.size > 1000000) return setImportNote("large");
+          const field = e.currentTarget;
+          setImportNote("reading");
           try {
-            if (file.size > 1000000) throw Error();
             const x = importTrip(await file.text());
-            put(x);
+            if (!field.isConnected) return;
+            if (!put(x)) return setImportNote("invalid");
             plan(x);
+            setImportNote("success");
           } catch {
-            tell(
-              t(
-                "Invalid trip file. Choose another JSON file under 1 MB.",
-                "الملف غير صالح. اختر ملف JSON آخر أقل من ميغابايت.",
-              ),
-            );
+            if (field.isConnected) setImportNote("invalid");
           }
         }}
       />
     </label>
+    {(importNote === "invalid" || importNote === "large") && (
+      <div className="importFeedback" role="alert">
+        {importNote === "large"
+          ? t("File too large. Choose a trip file up to 1 MB.", "الملف كبير. اختر ملف رحلة لا يتجاوز ميغابايت واحدة.")
+          : t("Invalid trip. Try a JSON file exported from ATLAS.", "ملف الرحلة غير صالح. اختر ملف JSON مُصدّرًا من أطلس.")}
+      </div>
+    )}
+    </>
   );
   const addTrip = (
     <button className="primary" onClick={() => dialog.current?.showModal()}>
@@ -563,23 +586,24 @@ function App() {
             ATLAS
           </button>
           <nav>
-            {nav.map(([url, label, Icon], i) => (
+            {nav.map(([url, label, Icon], i) => {
+              const active = path === url ||
+                (i === 0 && guide) ||
+                (i === 1 && (page === "plan" || page === "transfers"));
+              return (
               <button
                 key={url}
-                className={
-                  path === url ||
-                  (i === 0 && guide) ||
-                  (i === 1 && (page === "plan" || page === "transfers"))
-                    ? "active"
-                    : ""
-                }
+                className={active ? "active" : ""}
+                aria-current={active ? "page" : undefined}
                 onClick={() => go(url)}
               >
                 <Icon size={17} />
                 {label}
               </button>
-            ))}
+              );
+            })}
           </nav>
+          <CloudDock label={t("Cloud save", "الحفظ السحابي")} />
           <button className="lang" onClick={() => update({ lang: 1 - l })}>
             <Globe2 size={17} />
             {t("العربية", "English")}
@@ -598,6 +622,12 @@ function App() {
           </aside>
         )}
         {msg && <aside role="status">{msg}</aside>}
+        {importNote === "success" && (
+          <aside className="importFeedback" role="status">
+            {t("Trip imported as a new copy.", "تم استيراد الرحلة كنسخة جديدة.")}
+            <button onClick={() => setImportNote(null)}>{t("Dismiss", "إغلاق")}</button>
+          </aside>
+        )}
         {home ? (
           <>
             <section className="hero">
@@ -612,7 +642,7 @@ function App() {
                   />
                 </div>
                 {list.length ? (
-                  <article key={c.slug}>
+                  <article>
                     <div className="line">
                       <span className="eyebrow">
                         <MapPin size={16} />
@@ -625,13 +655,17 @@ function App() {
                       </code>
                     </div>
                     <h1
+                      aria-live="polite"
                       style={{ viewTransitionName: "city" }}
                       className={c.name[l].length > 9 ? "long" : ""}
                     >
                       {c.name[l]}
                     </h1>
-                    <div className="landscape">
-                      <Photo c={c} />
+                    <div
+                      className="landscape"
+                      style={{ backgroundImage: "url(/" + c.slug + "-sm.webp)" }}
+                    >
+                      <Photo key={c.slug} c={c} preview />
                       <div className="pager">
                         {[-1, 1].map((dir) => (
                           <button

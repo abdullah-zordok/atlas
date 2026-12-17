@@ -1,0 +1,119 @@
+/* Day schedule: the marker, visit time and transfer line share one axis. */
+@media screen {
+  .timeline .eventBody {padding-block: 14px}
+  .visitTime {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:5px 12px;
+    margin-bottom:4px;
+  }
+  .visitTime .hours {
+    margin-bottom:0;
+    white-space:nowrap;
+    font-size:16px;
+    font-weight:650;
+    line-height:1.45;
+  }
+  .visitTime strong {display:inline;font-size:18px;font-weight:850}
+  .timeline .eventInfo small.red {
+    color:#a42c20;
+    font-weight:780;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:13px;
+    line-height:1.55;
+    background:#ffedea;
+    padding:2px 8px;
+    border-radius:6px;
+  }
+  .eventBody:has(.visitTime .red) {
+    border-color:#edbbb5;
+    box-shadow:inset 0 3px #c43124;
+  }
+  .eventInfo > small bdi {font-weight:750;color:var(--ink)}
+  .timeline .dayBody button.legInfo {
+    display:grid;
+    grid-template-columns:20px minmax(0,1fr);
+    column-gap:8px;
+    row-gap:1px;
+    margin-block:4px 10px;
+    padding:7px 12px;
+    max-width:calc(100% - 55px);
+  }
+  .timeline button.legInfo svg {grid-column:1;align-self:center;width:19px;height:19px}
+  .timeline button.legInfo :is(span,b) {grid-column:2;line-height:1.5}
+  .timeline button.legInfo span {font-weight:600}
+  .timeline button.legInfo b {font-size:14px;font-weight:830}
+  .timeline .dayBody .legInfo:hover {border-color:currentColor}
+  .timeline .quick button[aria-expanded=true] {background:#e7f3ff;border-color:var(--blue)}
+
+  /* Group each receipt's value, allocation and actions. */
+  .ledger .books {gap:24px 4%}
+  .ledger .books h3 {margin-block-end:12px}
+  .ledger .books .receipt {
+    border:1px solid var(--edge);
+    border-radius:14px;
+    padding:0 16px 12px;
+    margin-bottom:16px;
+    background:white;
+    scroll-margin:16px;
+  }
+  .ledger .receipt > div:first-child {
+    margin:0 -16px 12px;
+    padding:12px 16px;
+    border-radius:13px 13px 0 0;
+    background:#edf5fa;
+    line-height:1.45;
+    gap:4px 12px;
+  }
+  .ledger .receipt > div:first-child .cash {
+    margin-inline-start:auto;
+    font-size:19px;
+  }
+  .books .receipt .receiptShares {margin-block:10px;gap:0}
+  .ledger .books .receipt .receiptShares > span {
+    font-size:14px;
+    padding-block:6px;
+  }
+  .ledger .receipt .receiptShares .cash {color:var(--ink)}
+  .ledger .receipt .tools {justify-content:flex-end;gap:8px}
+  .ledger .receipt .tools button:first-child {color:var(--blue);background:#e7f3ff}
+  .ledger .receipt .tools button:hover {box-shadow:inset 0 0 0 1px currentColor}
+  .ledger .books .account {padding:14px 0}
+  .ledger .account > div:first-child {font-size:16px}
+  .ledger .account > div:first-child > b {font-variant-numeric:tabular-nums}
+  .ledger .account .accountLine {margin-block-start:8px}
+  .ledger .spending > div:first-child strong {color:#88f6e5}
+  .ledger .spending:not(.wide) > div:first-child strong {font-size:clamp(26px,2.5vw,36px)}
+  .ledger .spending > div {align-self:end}
+  .ledger .spending > div:nth-child(3) {text-align:end}
+}
+@media screen and (max-width:940px) {
+  .timeline .eventBody {padding-block:11px;gap:8px}
+  .timeline .eventInfo {width:calc(100% - 44px)}
+  .timeline .dayBody .quick {margin-inline-start:44px;gap:7px}
+  .timeline .quick label:not(.btn,.search) {display:flex;align-items:center;gap:5px}
+  .timeline .dayBody button.legInfo {margin-inline-start:44px;max-width:calc(100% - 44px)}
+  .timeline .visitTime {gap:4px 8px}
+  .visitTime .hours {font-size:15px;gap:4px}
+  .visitTime strong {font-size:16px}
+  .timeline .eventInfo .visitTime small.red {font-size:12px;padding:2px 6px}
+}
+@media screen and (max-width:560px) {
+  .ledger .books .receipt {padding-inline:12px}
+  .ledger .receipt > div:first-child {margin-inline:-12px;padding:10px 12px;font-size:16px}
+  .ledger .receipt > div:first-child .cash {font-size:17px}
+  .ledger .spending > div:first-child {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px;
+    padding-bottom:10px;
+    border-bottom:1px solid #ffffff42;
+  }
+  .ledger .spending > div:first-child strong {margin:0}
+  .ledger .spending > div:first-child span {font-size:16px;font-weight:750}
+}

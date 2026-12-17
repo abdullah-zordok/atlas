@@ -24,6 +24,7 @@ import {
   Route,
   Undo2,
   Clock3,
+  TriangleAlert,
   MapPin,
   ChevronDown,
   Plus,
@@ -246,13 +247,21 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
                   <div className="eventBody">
                     <span className="marker">{n(k + 1)}</span>
                     <div className="eventInfo">
-                      <span className="hours">
-                        <Clock3 size={14} />
-                        <bdi>
-                          {clock(o.start)} – {clock(o.start + o.duration)}
-                        </bdi>
-                        {o.fixed && <LockKeyhole size={14} />}
-                      </span>
+                      <div className="visitTime">
+                        <span className="hours">
+                          <Clock3 size={16} aria-hidden />
+                          <bdi>
+                            <strong>{clock(o.start)}</strong> – {clock(o.start + o.duration)}
+                          </bdi>
+                          {o.fixed && <LockKeyhole size={15} aria-hidden />}
+                        </span>
+                        {conflicts(trip, i, k) && (
+                          <small className="red">
+                            <TriangleAlert size={15} aria-hidden />
+                            {t("Time conflict", "تعارض زمني")}
+                          </small>
+                        )}
+                      </div>
                       <b>{places[o.place].name[l]}</b>
                       <small>
                         {n(o.duration)} {t("min", "د")} ·{" "}
@@ -260,11 +269,6 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
                         {o.fixed && t(" · Fixed", " · مثبّت")}
                         {o.slot && t(" · Rescheduled", " · معاد الجدولة")}
                       </small>
-                      {conflicts(trip, i, k) && (
-                        <small className="red">
-                          {t("Time conflict", "تعارض زمني")}
-                        </small>
-                      )}
                       {o.start + o.duration >= 1440 && (
                         <small className="red">
                           {t("Ends next day", "ينتهي في اليوم التالي")}

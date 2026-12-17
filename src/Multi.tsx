@@ -247,6 +247,17 @@ export function RouteBook({
   const active = route.find((g) => g.slug === selected) || route[0],
     c = city(active.slug),
     k = route.indexOf(active);
+  const chain = useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const list = chain.current;
+    const current = list?.querySelector<HTMLButtonElement>("button[aria-pressed=true]");
+    if (!list || !current) return;
+    const marker = current.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    if (marker.top < bounds.top || marker.bottom > bounds.bottom) {
+      list.scrollTop += marker.top - bounds.top - (bounds.height - marker.height) / 2;
+    }
+  }, [active.slug, k, route.length]);
   const available = cities.filter((c) => !route.some((g) => g.slug === c.slug));
   const { t, n } = strings(l);
   const conflicts = trip.days.filter((d, i) => connectionIssue(trip, i)).length;
@@ -326,11 +337,24 @@ export function RouteBook({
               </div>
             </div>
           </div>
-          <div className="chain">
+          <div className="chain" ref={chain} role="group" aria-label={t("Route cities", "مدن المسار")}
+            onKeyDown={(e) => {
+              if (readOnly || e.altKey || e.ctrlKey || e.metaKey) return;
+              const buttons = e.currentTarget.querySelectorAll("button");
+              const i = Array.from(buttons).indexOf(e.target as HTMLButtonElement);
+              const next = ({ Home: 0, End: buttons.length - 1,
+                ArrowLeft: i + (l ? 1 : -1), ArrowRight: i + (l ? -1 : 1),
+                ArrowUp: i - 2, ArrowDown: i + 2 } as Record<string, number>)[e.key];
+              if (i < 0 || !buttons[next]) return;
+              e.preventDefault();
+              buttons[next].focus();
+              choose(route[next].slug);
+            }}>
             {route.map((g, j) => {
               const content = (
                 <>
                   <span>{n(j + 1)}</span>
+                  <img className="routeThumb" src={"/" + g.slug + "-sm.webp"} alt="" />
                   <div>
                     <b>{city(g.slug).name[l]}</b>
                     <small>

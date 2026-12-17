@@ -1,0 +1,65 @@
+@media screen {
+  .head .lang, .head nav button { min-width:44px; }
+  .head nav button:focus-visible {
+    outline:3px solid var(--blue);
+    outline-offset:-3px;
+    border-radius:8px;
+    background:#e7f3ff;
+  }
+  .pager button:focus-visible, .cityMap button.mapIndex:focus-visible, .pin:focus-visible {
+    outline:3px solid white;
+    outline-offset:0;
+    box-shadow:0 0 0 6px var(--blue);
+    z-index:4;
+  }
+  .pin:focus-visible {border-radius:50%;background:var(--blue) !important}
+  .chain button:focus-visible {outline:3px solid var(--blue);outline-offset:-3px}
+  /* Match the card thumbnail crop until the larger source is ready. */
+  .stage .landscape {background-size:cover;background-position:center}
+  .stage .landscape:has(img[data-city="paris"]) {background-position:center 8%}
+  .stage .landscape > img {opacity:0}
+  .stage .landscape > img[data-ready] {opacity:1}
+  .stage .landscape > button {margin:12px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .stage .landscape > img {transition:opacity 240ms ease-out}
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  button:active:enabled {transform:none}
+}
+@media screen {
+  /* Extend the hit area on sparse maps without shifting the geographic labels. */
+  .cityMap:not(:has(button.mapIndex:nth-of-type(3))) button.mapIndex::after {
+    content:"";
+    position:absolute;
+    inset:50% auto auto 50%;
+    translate:-50% -50%;
+    width:44px;
+    height:44px;
+  }
+}
+@media screen and (max-width:700px) {
+  .head .brand {flex:1000 0 auto;justify-content:flex-start}
+  :root[dir="rtl"] .head .brand {justify-content:flex-end}
+  .head > .primary {flex:1 0 auto}
+  .head nav {
+    display:grid;
+    /* Reflow four links into two pairs when the text grows beyond the row. */
+    grid-template-columns:repeat(auto-fit,minmax(clamp(22%, (20em - 100%) * 100, 48%),1fr));
+    height:auto;
+    font-size:13px;
+  }
+  .head nav button {min-height:48px;height:auto;padding:4px;overflow-wrap:anywhere}
+  .filters select {flex:1 1 7em}
+  .filters .search input, .bar input {font-size:16px}
+}
+@media screen and (max-width:349px) {
+  .head .brand img {width:30px;height:30px}
+  .head .brand {letter-spacing:1px;gap:3px}
+  .head > .primary {padding-inline:5px}
+  .head {gap:4px}
+}
+@media (forced-colors:active) {
+  .head nav button:focus-visible, .pager button:focus-visible,
+  .cityMap button.mapIndex:focus-visible, .pin:focus-visible {outline-color:Highlight}
+}
