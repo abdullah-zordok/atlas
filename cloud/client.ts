@@ -114,8 +114,5 @@ export function mountCloud(options:CloudOptions){
   finally{setBusy(false)}
  }
  let deleteVersion:string|null=null
- if(location.protocol==='https:'){
-  fetch('/api/workspace',{method:'GET',headers:{'X-Workspace':'1','X-Metadata':'1'},cache:'no-store',signal:AbortSignal.timeout(6000)}).catch(()=>{})
- }
 }
 
