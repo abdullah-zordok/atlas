@@ -4,7 +4,7 @@ import {
   geoGraticule10,
   type GeoPermissibleObjects,
 } from "d3-geo";
-import land from "./outlines";
+import { outlines as land } from "./outlines";
 import { city } from "./data";
 import { delta } from "./domain";
 import { words } from "./Sketch";

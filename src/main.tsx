@@ -76,6 +76,9 @@ import "./daily.css";
 import { CloudDock } from "./CloudDock";
 
 import { useViews } from "./views";
+import { clearBags } from "./bagKey";
+
+const flowPages = ["review", "prepare", "packing", "today", "alternatives"];
 
 let replacing = false;
 const key = "atlas.v1";
@@ -144,6 +147,16 @@ function Photo({ c, small = false, preview = false }: {
   preview?: boolean;
 }) {
   const [fail, set] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  const [near, reveal] = useState(!small || !("IntersectionObserver" in window));
+  useEffect(() => {
+    if (near || !img.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) reveal(true);
+    }, { rootMargin: "160px" });
+    observer.observe(img.current);
+    return () => observer.disconnect();
+  }, [near]);
   return fail && small ? (
     <MapPin size={25} />
   ) : fail ? (
@@ -153,7 +166,8 @@ function Photo({ c, small = false, preview = false }: {
       data-city={c.slug}
       onLoad={preview ? (e) => { e.currentTarget.dataset.ready = "true"; } : undefined}
       alt={c.name[document.documentElement.lang === "ar" ? 1 : 0]}
-      src={"/" + c.slug + (small ? "-sm" : "") + ".webp"}
+      ref={img}
+      src={near ? "/" + c.slug + (small ? "-sm" : "") + ".webp" : undefined}
       srcSet={
         small
           ? undefined
@@ -291,7 +305,7 @@ function App() {
       ? list[0] || selected
       : selected;
   const tr =
-    page === "plan" || page === "transfers" || (["review","prepare","today","alternatives"].includes(page) && !!id)
+    page === "plan" || page === "transfers" || (flowPages.includes(page) && !!id)
       ? s.trips.find((x) => x.id === id)
       : guide
         ? s.trips.find(
@@ -308,7 +322,7 @@ function App() {
   const {
     pending, failed, Globe, Timeline, RouteBook, Leg, ClockBoard, MoveReview,
     Queue, Distribution, Ledger, Lodging, CalendarExport, Prepare, TripReview,
-    Today, Options, MapView,
+    Today, Options, MapView, Packing,
   } = useViews(
     home || tr ? page : "missing",
     multi,
@@ -320,7 +334,7 @@ function App() {
       .map((g) => city(g.slug).name[l])
       .join(a ? " ← " : " → ");
   useEffect(() => {
-    if ((page === "plan" || page === "transfers" || (["review","prepare","today","alternatives"].includes(page) && !!id)) && tr && s.active !== tr.id)
+    if ((page === "plan" || page === "transfers" || (flowPages.includes(page) && !!id)) && tr && s.active !== tr.id)
       update({ active: tr.id });
   }, [path, tr?.id]);
   const title = (x: Trip) =>
@@ -615,6 +629,7 @@ function App() {
         ),
       )
     ) {
+      try { clearBags(); } catch { warn(true); return; }
       bad = false;
       warn(false);
       save({ ...blank, lang: l });
@@ -635,7 +650,7 @@ function App() {
             {nav.map(([url, label, Icon], i) => {
               const active = path === url ||
                 (i === 0 && guide) ||
-                (i === 1 && (page === "plan" || page === "transfers")) || (i === 4 && ["review","prepare","today","alternatives"].includes(page));
+                (i === 1 && (page === "plan" || page === "transfers")) || (i === 4 && flowPages.includes(page));
               return (
               <button
                 key={url}
@@ -977,13 +992,15 @@ function App() {
                     <button
                       aria-label={t("Delete", "حذف")}
                       onClick={() => {
-                        if (confirm(t("Delete trip?", "حذف الرحلة؟")))
+                        if (confirm(t("Delete trip and packing list?", "حذف الرحلة وحقيبتها؟"))) {
+                          try { clearBags(x.id); } catch { warn(true); return; }
                           update({
                             optionBack:s.optionBack?.id===x.id?undefined:s.optionBack,
                             tasks:s.tasks?.filter(a=>a.trip!==x.id),
                             trips: s.trips.filter((y) => y !== x),
                             active: s.active === x.id ? "" : s.active,
                           });
+                        }
                       }}
                     >
                       <Trash2 size={18} />
@@ -1011,7 +1028,7 @@ function App() {
                 )}
               </>
             ) : !tr ||
-              !["plan", "budget", "summary", "transfers", "review","prepare","today","alternatives"].includes(page) ? (
+              !["plan", "budget", "summary", "transfers", ...flowPages].includes(page) ? (
               <>
                 <h1>
                   {nav.find(([u]) => u === path)?.[1] ||
@@ -1025,11 +1042,11 @@ function App() {
                 <button onClick={() => go("/trips")}>{nav[1][1]}</button>{" "}
                 {importer}
               </>
-            ) : ["review","prepare","today","alternatives"].includes(page) ? <>
+            ) : flowPages.includes(page) ? <>
             <div className="flowNav">
-            {["review","prepare","today","alternatives"].map((url,i)=><button key={url} aria-current={page===url?"page":undefined} onClick={()=>go("/"+url+"/"+trip.id)}>{[t("Review","المراجعة"),t("Prepare","التجهيز"),t("Today","اليوم"),t("Options","البدائل")][i]}</button>)}
+            {flowPages.map((url,i)=><button key={url} aria-current={page===url?"page":undefined} onClick={()=>go("/"+url+"/"+trip.id)}>{[t("Review","المراجعة"),t("Prepare","التجهيز"),t("Packing","الحقيبة"),t("Today","اليوم"),t("Options","البدائل")][i]}</button>)}
             </div>
-            {page==="alternatives"?<Options key={path} trip={trip} tasks={s.tasks??[]} back={s.optionBack} l={l} go={go} money={money} download={download} commit={commitFlow}/>:page==="today"?<Today key={trip.id} trip={trip} l={l} go={go}/>:page==="prepare"?<Prepare key={trip.id} trip={trip} tasks={s.tasks??[]} commit={commitFlow} l={l}/>: (
+            {page==="packing"?<Packing trip={trip} key={trip.id} l={l}/>:page==="alternatives"?<Options key={path} trip={trip} tasks={s.tasks??[]} back={s.optionBack} l={l} go={go} money={money} download={download} commit={commitFlow}/>:page==="today"?<Today key={trip.id} trip={trip} l={l} go={go}/>:page==="prepare"?<Prepare packing={()=>go("/packing/"+trip.id)} key={trip.id} trip={trip} tasks={s.tasks??[]} commit={commitFlow} l={l}/>: (
               <TripReview transfers={()=>go("/transfers/"+trip.id)} key={trip.id} trip={trip} l={l} money={money} edit={edit} openDay={(day, visit) => {
                 go("/plan/" + trip.id, () => {
                   const timeline = document.querySelectorAll<HTMLElement>(".timeline")[day];
@@ -1612,7 +1629,7 @@ createRoot(document.getElementById("root")!).render(<App />);
 
 function replaceWorkspace(value: Store | null) {
   if (value) localStorage.setItem(key, JSON.stringify(value));
-  else localStorage.removeItem(key);
+  else { clearBags(); localStorage.removeItem(key); }
   replacing = true;
   if (!value || /^\/(plan|transfers)\//.test(location.pathname)) {
     history.replaceState(null, "", value?.active ? "/plan/" + value.active : "/");

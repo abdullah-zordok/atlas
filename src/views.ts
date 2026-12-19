@@ -1,3 +1,4 @@
+import { withMap } from "./outlines";
 import { useLayoutEffect, useReducer, useState } from "react";
 
 // Start independent chunks together. Keep already opened screens synchronous
@@ -11,10 +12,10 @@ function chunk<T>(load: () => Promise<T>) {
   };
 }
 
-const globe = chunk(() => import("./Globe"));
+const globe = chunk(() => withMap(import("./Globe")));
 const planner = chunk(() => import("./Planner"));
 const route = chunk(() => import("./Multi"));
-const map = chunk(() => import("./CityMap"));
+const map = chunk(() => withMap(import("./CityMap")));
 const clock = chunk(() => import("./Clock"));
 const move = chunk(() => import("./MoveReview"));
 const queue = chunk(() => import("./Queue"));
@@ -22,6 +23,7 @@ const budget = chunk(() => import("./BudgetPanels"));
 const calendar = chunk(() => import("./CalendarExport"));
 const review = chunk(() => import("./TripReview"));
 const prepare = chunk(() => import("./Prepare"));
+const packing = chunk(() => import("./Packing.tsx"));
 const today = chunk(() => import("./Today"));
 const options = chunk(() => import("./Options"));
 
@@ -32,6 +34,7 @@ const screens = new Map<string, Chunk[]>([
   ["today", [today]],
   ["alternatives", [options]],
   ["prepare", [prepare]],
+  ["packing", [packing]],
   ["plan", [planner, route, clock]],
   ["transfers", [clock]],
   ["budget", [budget]],
@@ -79,6 +82,7 @@ export function useViews(page: string, multi: boolean, dated: boolean, queued: b
     Ledger: budget.module?.Ledger ?? unavailable,
     Lodging: budget.module?.Lodging ?? unavailable,
     CalendarExport: calendar.module?.CalendarExport ?? unavailable,
+    Packing: packing.module?.Packing ?? unavailable,
     Prepare: prepare.module?.Prepare ?? unavailable,
     TripReview: review.module?.TripReview ?? unavailable,
     Today: today.module?.Today ?? unavailable,

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import "./prepare.css";
 import { agenda } from "./agenda";
 import { due, version, type Task } from "./flow";
 import { type Trip, town } from "./domain";
@@ -9,22 +10,37 @@ export function Prepare({
   l,
   tasks,
   commit,
+  packing,
 }: {
   trip: Trip;
   l: number;
   tasks: Task[];
+  packing: () => void;
   commit: (x: Trip, a: Task[]) => boolean;
 }) {
   const { t, clock } = words(l),
-    rows = agenda(trip, l).filter((r) => r.k >= 0);
+    rows = useMemo(() => agenda(trip, l).filter((r) => r.k >= 0), [trip, l]);
   const [target, set] = useState(""),
     [text, write] = useState(""),
     [error, warn] = useState(""),
     [repair, fix] = useState("");
-  const [savedVersion, bump] = useState(version(trip));
-  const changed = savedVersion !== version(trip);
+  const currentVersion = useMemo(() => version(trip), [trip]);
+  const [savedVersion, bump] = useState(currentVersion);
+  const changed = savedVersion !== currentVersion;
   const zone = zones[town(trip, 0)];
-  const list = tasks.filter((a) => a.trip === trip.id);
+  const list = useMemo(
+    () =>
+      tasks
+        .filter((a) => a.trip === trip.id)
+        .map((a) => ({ a, at: due(trip, a, rows) })),
+    [trip, tasks, rows],
+  );
+  const first = list.reduce<(typeof list)[number] | undefined>((next, task) => {
+    if (task.a.done) return next;
+    if (!next || (task.at?.instant ?? -Infinity) < (next.at?.instant ?? -Infinity))
+      return task;
+    return next;
+  }, undefined);
   const save = (a: Task, x = trip) =>
     commit(x, [...tasks.filter((b) => b.id !== a.id), a]);
   return (
@@ -36,6 +52,53 @@ export function Prepare({
           "خاصة بهذا المتصفح. لا تُدرج في الملفات أو النسخ السحابية.",
         )}
       </p>
+      <section className="prepNext" data-testid="prepare-next">
+        <div>
+          <small>
+            {first
+              ? t("Next step", "الخطوة التالية")
+              : list.length
+                ? t("Tasks complete", "اكتملت المهام")
+                : t("Start here", "ابدأ من هنا")}
+          </small>
+          {first ? (
+            <>
+              <strong>
+                <bdi>{first.a.text}</bdi>
+              </strong>
+              <small>
+                {first.at ? (
+                  <bdi>
+                    {first.at.date} · {clock(first.at.minutes)} ·{" "}
+                    {first.at.zone}
+                  </bdi>
+                ) : (
+                  t("Relink this task first", "أعد ربط هذه المهمة أولًا")
+                )}
+              </small>
+              <button
+                onClick={() =>
+                  document
+                    .getElementById("task-" + first.a.id)
+                    ?.querySelector<HTMLButtonElement>(
+                      first.at ? "button" : ".relink",
+                    )
+                    ?.focus()
+                }
+              >
+                {t("View task", "اعرض المهمة")}
+              </button>
+            </>
+          ) : (
+            <strong>
+              {t("Check your packing list", "راجع محتويات الحقيبة")}
+            </strong>
+          )}
+        </div>
+        <button className="primary" onClick={packing}>
+          {t("Open packing list", "افتح الحقيبة")}
+        </button>
+      </section>
       {changed && (
         <p role="alert">
           {t(
@@ -70,7 +133,7 @@ export function Prepare({
           const a = {
             trip: x.id,
             id: repair || crypto.randomUUID(),
-            done: list.find((b) => b.id === repair)?.done ?? false,
+            done: tasks.find((b) => b.id === repair)?.done ?? false,
             text: text.trim(),
             link,
             before: Number(f.get("minutes")),
@@ -123,7 +186,7 @@ export function Prepare({
               min="0"
               max="525600"
               required
-              defaultValue={list.find((a) => a.id === repair)?.before ?? 60}
+              defaultValue={tasks.find((a) => a.id === repair)?.before ?? 60}
             />
           </label>
         ) : (
@@ -155,10 +218,9 @@ export function Prepare({
         )}
       </form>
       {!list.length && <p>{t("No tasks yet.", "لا توجد مهام بعد.")}</p>}
-      {list.map((a) => {
-        const at = due(trip, a);
+      {list.map(({ a, at }) => {
         return (
-          <div key={a.id} className="flowPanel">
+          <div key={a.id} id={"task-" + a.id} className="flowPanel">
             <bdi>{a.text}</bdi>
             {at ? (
               <>

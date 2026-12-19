@@ -31,6 +31,52 @@ export function encodeWorld([land, borders]: World): Packed {
   ];
 }
 
+// Map outlines share the same geometry as the detailed asset. Use signed
+// varints for the small deltas instead of parsing thousands of decimal tokens.
+export function packOutlines([land, borders]: Packed) {
+  const bytes: number[] = [];
+  function put(n: number) {
+    while (n >= 128) {
+      bytes.push((n & 127) | 128);
+      n >>>= 7;
+    }
+    bytes.push(n);
+  }
+  function lines(rows: number[][]) {
+    put(rows.length);
+    for (const row of rows) {
+      put(row.length);
+      for (const x of row) put((x << 1) ^ (x >> 31));
+    }
+  }
+  put(land.length);
+  land.forEach(lines);
+  lines(borders);
+  return Uint8Array.from(bytes);
+}
+
+export function unpackOutlines(bytes: Uint8Array): Packed {
+  let cursor = 0;
+  function get() {
+    let result = 0;
+    for (let shift = 0; shift <= 28 && cursor < bytes.length; shift += 7) {
+      const byte = bytes[cursor++];
+      result |= (byte & 127) << shift;
+      if (byte < 128 && result >= 0 && result <= 100000) return result;
+    }
+    throw new Error("Invalid map outline");
+  }
+  function lines() {
+    return Array.from({ length: get() }, () =>
+      Array.from({ length: get() }, () => {
+        const n = get();
+        return (n >>> 1) ^ -(n & 1);
+      }),
+    );
+  }
+  return [Array.from({ length: get() }, lines), lines()];
+}
+
 export function decodeWorld([land, borders]: Packed): World {
   function decode(line: number[]) {
     let x = 0, y = 0;

@@ -14,10 +14,10 @@ export type Task = {
   date: string;
   zone: string;
 };
-export function due(t: Trip, a: Task) {
+export function due(t: Trip, a: Task, entries?: ReturnType<typeof agenda>) {
   if (a.trip !== t.id) return;
   if (a.link) {
-    const row = agenda(t, 0).find(
+    const row = (entries ?? agenda(t, 0)).find(
       (e) => e.k >= 0 && t.days[e.i].stops[e.k].prepId === a.link,
     );
     if (row?.start)

@@ -1,0 +1,27 @@
+.prepNext {
+  border-radius: 14px;
+  padding: 18px;
+  background: #edf5fa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.prepNext > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.prepNext strong {
+  font-size: 18px;
+}
+.prepNext div button {
+  justify-self: start;
+  margin-top: 6px;
+}
+@media (max-width: 540px) {
+  .prepNext > .primary {
+    width: 100%;
+  }
+}

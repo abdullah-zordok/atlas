@@ -9,7 +9,7 @@ import {
 import { cities, type Destination } from "./data";
 import { delta } from "./domain";
 import { MapPin } from "lucide-react";
-import coarse from "./outlines";
+import { outlines as coarse } from "./outlines";
 import { decodeWorld } from "./world";
 
 declare const __ATLAS_WORLD__: string;

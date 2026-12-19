@@ -1,0 +1,275 @@
+.packing {
+  --bag-line: 1px solid var(--edge);
+}
+.bagHero {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #083763, #005780);
+  color: white;
+  overflow: hidden;
+}
+.bagHero > div {
+  padding: 24px;
+  min-width: 0;
+  font-size: 14px;
+}
+.bagHero strong,
+.bagProgress,
+.bagTools,
+.bagRow label,
+.bagCount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.packing .bagHero strong {
+  color: #d2eeff;
+  letter-spacing: 0;
+  font-size: 16px;
+}
+.packing .bagNotice strong {
+  font-size: 18px;
+}
+.bagRow:has(.bagDelete) .bagCount {
+  width: fit-content;
+}
+.bagHero img {
+  width: 100%;
+  height: 0;
+  min-height: 100%;
+  object-fit: cover;
+}
+.inner .packing .bagHero h1 {
+  color: white;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.45;
+}
+.bagProgress {
+  margin-top: 18px;
+}
+.bagProgress progress {
+  appearance: none;
+  border: 0;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff42;
+}
+.bagProgress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.bagProgress progress::-webkit-progress-value {
+  background: #88e4dd;
+  border-radius: 10px;
+}
+.bagProgress progress::-moz-progress-bar {
+  background: #88e4dd;
+}
+.bagProgress b {
+  white-space: nowrap;
+}
+.bagNotice {
+  padding: 16px;
+  border-radius: 14px;
+  background: #ebf5ff;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bagNotice strong,
+.bagNotice small {
+  width: 100%;
+}
+.packing [role="alert"] {
+  color: #94231c;
+}
+.bagLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 20px;
+  align-items: start;
+}
+.bagAside {
+  grid-column: 2;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.bagAside form {
+  display: grid;
+  grid-template-columns: 1fr 78px;
+  gap: 14px 8px;
+  border-radius: 14px;
+  padding: 18px;
+  background: var(--ice);
+  border: var(--bag-line);
+}
+.bagAside form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.bagAside input {
+  width: 100%;
+  padding: 0 10px;
+}
+.bagAside form button,
+.bagAside form small {
+  grid-column: 1/-1;
+}
+.bagItems {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.bagTools {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.bagTools [aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+.bagRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  padding: 12px 0;
+  align-items: center;
+  border-bottom: var(--bag-line);
+  gap: 10px;
+}
+.bagRow label {
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 0;
+}
+.bagRow label span {
+  font-weight: 750;
+  font-size: 15px;
+  min-width: 0;
+}
+.bagRow input[type="checkbox"] {
+  accent-color: var(--blue);
+  margin: 2px;
+  min-height: 0;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  cursor: pointer;
+}
+.bagRow label:has(:checked) bdi {
+  color: #4c6273;
+  text-decoration: line-through;
+}
+.bagRow label small {
+  font-weight: 500;
+}
+.bagCount {
+  gap: 0;
+  border-radius: 11px;
+  background: var(--ice);
+  border: var(--bag-line);
+}
+.bagCount input,
+.bagCount button {
+  padding: 0;
+  width: 46px;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  font-variant-numeric: tabular-nums;
+}
+.bagCount button {
+  color: var(--blue);
+}
+.bagCount input {
+  background: white;
+  width: 48px;
+  border-radius: 4px;
+}
+.bagDelete {
+  color: var(--red);
+  border-color: transparent;
+}
+@media (max-width: 850px) {
+  .bagLayout {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bagItems,
+  .bagAside {
+    width: 100%;
+  }
+  .bagAside form {
+    grid-template-columns: 1fr 82px auto;
+    padding: 12px;
+    align-items: end;
+  }
+  .bagAside form button {
+    grid-column: auto;
+  }
+  .bagAside {
+    gap: 6px;
+  }
+}
+@media (max-width: 560px) {
+  .bagHero {
+    display: block;
+    position: relative;
+    isolation: isolate;
+  }
+  .bagHero > div {
+    padding: 16px;
+  }
+  .bagHero img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.19;
+    height: 100%;
+  }
+  .bagAside form {
+    grid-template-columns: minmax(0, 1fr) 80px;
+    gap: 8px;
+  }
+  .bagAside form button {
+    grid-column: 1/-1;
+  }
+  .bagRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 10px 0;
+  }
+  .bagRow label {
+    gap: 6px;
+  }
+  .bagRow label span {
+    font-size: 14px;
+  }
+  .bagRow label small {
+    font-size: 12px;
+  }
+  .bagCount button {
+    width: 44px;
+  }
+  .bagRow:has(.bagDelete) {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+  .bagRow:has(.bagDelete) label {
+    grid-column: 1/-1;
+  }
+  .bagRow:has(.bagDelete) > div {
+    justify-self: end;
+  }
+  .bagDelete {
+    justify-self: end;
+  }
+}
