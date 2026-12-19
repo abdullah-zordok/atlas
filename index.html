@@ -4,13 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
-    <script>
-      try {
-        const s=localStorage.getItem("atlas.v1"),h=document.documentElement;
-        if(!s && location.pathname==="/") h.classList.add("first-city");
-        if(JSON.parse(s)?.lang===1){h.lang="ar";h.dir="rtl"}
-      } catch {}
-    </script>
+    <script>try{const s=localStorage.getItem("atlas.v1"),h=document.documentElement;if(!s&&location.pathname==="/")h.classList.add("first-city");if(JSON.parse(s)?.lang===1){h.lang="ar";h.dir="rtl"}}catch{}</script>
     <title>ATLAS · Travel planner</title>
   </head>
   <body style="margin: 0">

@@ -1,3 +1,4 @@
+import { transformSync } from "esbuild";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MapPin, ArrowRight } from "lucide-react";
@@ -32,7 +33,7 @@ function firstCity() {
         <a class="btn primary big opening-link" style="text-decoration:none" href="/destination/${c.slug}">Explore ${c.name[0]}${arrow}</a>
       </article>
     </div></section></main>
-  </template><script>if(document.querySelector(".first-city")){const t=document.getElementById("opening");t.replaceWith(t.content)}</script>`;
+  </template><script>{const t=document.querySelector(".first-city #opening");if(t)t.replaceWith(t.content)}</script>`;
 }
 
 function packedJSON(path: string) {
@@ -88,7 +89,7 @@ function worldAsset(): Plugin {
               item.type === "chunk" &&
               ["Globe", "d3-geo", "world"].includes(item.name),
           )
-          .map((item) => "/" + item.fileName);
+          .map((item) => item.fileName.replace(/^assets\//, ""));
         const planner = Object.values(context.bundle ?? {})
           .filter(
             (item) =>
@@ -97,26 +98,31 @@ function worldAsset(): Plugin {
                 item.name,
               ),
           )
-          .map((item) => "/" + item.fileName);
+          .map((item) => item.fileName.replace(/^assets\//, ""));
         return [
           {
             tag: "script",
             injectTo: "head",
-            children: `if(location.pathname==="/" || location.pathname.startsWith("/plan/")){
+            // Only home can paint independently of the trip stylesheets.
+            children: transformSync(`{
+            const home=location.pathname==="/";
+            if(!home) for(const sheet of document.querySelectorAll("link.trip"))sheet.media="all";
+            if(home || location.pathname.startsWith("/plan/")){
             const hint=(href,as)=>{
               const link=document.createElement("link");
               link.rel=as?"preload":"modulepreload";
               if(as) link.as=as;
-              link.crossOrigin="anonymous";
-              link.href=href;
+              if(as!=="image") link.crossOrigin="";
+              link.href=as==="image"?href:"/assets/"+href;
               document.head.append(link);
             };
-            ${font ? 'hint("/' + font + '","font");' : ''}
-            if(location.pathname==="/"){
+            ${font ? 'hint("' + font.replace(/^assets\//, "") + '","font");' : ''}
+            if(home){
             for(const path of ${JSON.stringify(modules)})hint(path);
-            hint("/${outlineName}","fetch");
+            hint("${outlineName.replace(/^assets\//, "")}","fetch");
+            if(document.querySelector(".first-city")) hint("/paris-sm.webp","image");
             }else for(const path of ${JSON.stringify(planner)})hint(path);
-          }`.replace(/\n\s*/g, ""),
+          }}`, { minify: true }).code,
           },
         ];
       },
@@ -167,21 +173,55 @@ const openingCSS = `
 }
 `;
 
-// Keep the first render independent of the stylesheet round trip.
-// Route-specific styles still load with their respective dynamic imports.
+// Work on the final document only. The entry module graph and its hashes
+// stay unchanged. Keep the trip-only blocks at their original positions
+// in the cascade, including when a view is reached from a direct link.
 function inlineEntryStyles(): Plugin {
   return {
     name: "atlas-inline-entry-styles",
     apply: "build",
-    transformIndexHtml: {
+    generateBundle: {
       order: "post",
-      handler(html, { bundle }) {
-        return html.replace('<div id="root"></div>', () => '<div id="root">' + firstCity() + '</div>').replace(
+      handler(_, bundle) {
+        const page = bundle["index.html"];
+        if (page?.type !== "asset" || typeof page.source !== "string") return;
+
+        const asset = (name: string, ext: string, source: string | Buffer) => {
+          const hash = createHash("sha256").update(source).digest("hex").slice(0, 12);
+          const fileName = `assets/${name}-${hash}.${ext}`;
+          this.emitFile({ type: "asset", fileName, source });
+          return "/" + fileName;
+        };
+        // A non-matching sheet does not block home. On direct trip visits
+        // the head script switches media to all before the first frame.
+        const sheet = (name: string, css: string) =>
+          `<link rel="stylesheet" href="${asset(name, "css", css)}" class="trip" blocking="render" media="print" onload="this.media='all'">`;
+
+        page.source = page.source.replace('<div id="root"></div>', () =>
+          '<div id="root">' + firstCity() + '</div>',
+        ).replace(
           /<link rel="stylesheet"[^>]* href="\/(assets\/index-[\w-]+\.css)"[^>]*>/g,
           (link, path) => {
-            const file = bundle?.[path];
+            const file = bundle[path];
             if (file?.type !== "asset" || typeof file.source !== "string" || /<\/style/i.test(file.source)) return link;
-            return "<style>" + file.source + "</style><style>" + openingCSS + "</style>";
+            // Let the existing unicode-range fetch small font subsets on demand.
+            const css = file.source.replace(/data:font\/woff2;base64,([\w+/=]+)/g,
+              (_, data) => asset("subset", "woff2", Buffer.from(data, "base64")),
+            );
+            const fonts = css.indexOf("@font-face");
+            const itinerary = css.indexOf(".journey,");
+            const strip = css.indexOf("@media(min-width:1171px){.strip");
+            const repair = css.indexOf(".repair{");
+            const reading = css.indexOf("@media screen{:root{--secondary-text:");
+            if (!css.startsWith(".moveReview{") || !(0 < fonts && fonts < itinerary && itinerary < strip && strip < repair && repair < reading))
+              throw new Error("Review entry CSS boundaries before splitting trip styles");
+            const opening = transformSync(openingCSS, { loader: "css", minifyWhitespace: true }).code;
+            return sheet("planning", css.slice(0, fonts))
+              + "<style>" + css.slice(fonts, itinerary) + "</style>"
+              + sheet("itinerary", css.slice(itinerary, strip))
+              + "<style>" + css.slice(strip, repair) + "</style>"
+              + sheet("accounts", css.slice(repair, reading))
+              + "<style>" + css.slice(reading) + opening + "</style>";
           },
         );
       },
