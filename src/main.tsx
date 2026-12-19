@@ -7,7 +7,7 @@ import { info } from "./TransitPanel";
 import "./queue.css";
 import { section } from "./transit";
 import React, { useState, useEffect, useRef } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   ArrowLeft,
@@ -81,6 +81,7 @@ import { clearBags } from "./bagKey";
 
 const flowPages = ["review", "prepare", "packing", "today", "alternatives", "day-load"];
 
+const masthead = document.getElementById("masthead")!;
 let replacing = false;
 const key = "atlas.v1";
 type Store = {
@@ -261,14 +262,18 @@ function App() {
   const afterOpen = useRef<(() => void) | undefined>(undefined);
   const calendarReturn = useRef<string | undefined>(undefined);
   useEffect(() => {
-    window.onpopstate = (event) => {
-      afterOpen.current = undefined;
-      setImportNote(null);
-      calendarReturn.current = event.state?.calendarReview;
-      route(location.pathname);
-      pick(0);
-      tell("");
+    // The permanent HTML home link works before React and for modified clicks.
+    const brand = masthead.querySelector("a")!;
+    brand.onclick = (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      go("/");
+      return false;
     };
+    window.onpopstate = (event) => {
+      calendarReturn.current = event.state?.calendarReview;
+      go(location.pathname);
+    };
+    return () => { brand.onclick = window.onpopstate = null; };
   }, []);
   function onReady() {
     window.scrollTo(0, 0);
@@ -651,12 +656,8 @@ function App() {
   };
   return (
     <>
-      <header>
-        <div className="shell head">
-          <button className="brand" dir="ltr" onClick={() => go("/")}>
-            <img src="/brand/mark.svg" alt="" width="38" height="38" />
-            ATLAS
-          </button>
+      {createPortal(
+        <>
           <nav>
             {nav.map(([url, label, Icon], i) => {
               const active = path === url ||
@@ -681,8 +682,9 @@ function App() {
             {t("العربية", "English")}
           </button>
           {addTrip}
-        </div>
-      </header>
+        </>,
+        masthead,
+      )}
       <main tabIndex={-1}>
         {problem && (
           <aside role="alert">
