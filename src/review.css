@@ -1,0 +1,342 @@
+.tripReview {
+  max-width: 920px;
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+}
+.reviewDay {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line, #d6d9dc);
+  border-radius: 12px;
+}
+.reviewAlert {
+  display: grid;
+  gap: 0.4rem;
+  border-block-start: 1px solid var(--line, #d6d9dc);
+  padding-block-start: 0.8rem;
+}
+.reviewAlert button,
+.reviewDay > button {
+  justify-self: start;
+}
+
+.flowNav,
+.flowActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px auto;
+  max-width: 920px;
+}
+.flowNav button {
+  flex: 1;
+  padding: 4px 8px;
+}
+.flowNav [aria-current],
+.flowActions [aria-pressed="true"] {
+  background: var(--blue);
+  color: white;
+}
+.inner .tripReview h1 {
+  font-size: clamp(25px, 3vw, 40px);
+  margin: 6px 0;
+}
+.tripReview .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  background: #edf5fa;
+  border-radius: 16px;
+  padding: 18px;
+  gap: 14px;
+}
+.tripReview .metrics strong {
+  font-size: 22px;
+}
+.tripReview .reviewDay,
+.flowPanel {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  animation: none;
+}
+.reviewDay h2,
+.flowPanel h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.reviewAlert {
+  border-inline-start: 4px solid var(--red);
+  padding: 14px;
+  background: #fff5f4;
+  border-radius: 10px;
+  border-top: none;
+}
+.reviewAlert strong {
+  font-size: 19px;
+}
+.tripReview,
+.tripReview > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.flowPanel input,
+.flowPanel select,
+.flowPanel label {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 580px) {
+  .flowNav button {
+    font-size: 13px;
+  }
+  .tripReview .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tripReview .metrics > div:first-child {
+    grid-column: 1/-1;
+  }
+  .tripReview .metrics strong {
+    font-size: 18px;
+  }
+}
+
+.nextVisit {
+  background: linear-gradient(115deg, #083763, #005780);
+  color: white;
+  padding: 20px;
+  border-radius: 16px;
+}
+.nextVisit button {
+  color: var(--blue);
+  font-weight: 800;
+}
+.nextVisit button[aria-pressed="true"] {
+  background: #baf7ec;
+  color: #084e49;
+}
+.nextVisit p {
+  margin: 12px 0 4px;
+  color: white;
+}
+.inner .nextVisit h1 {
+  font-size: clamp(22px, 2.5vw, 32px);
+  line-height: 1.4;
+  color: white;
+  margin: 8px 0 16px;
+}
+.flowGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.flowGrid .routePanel,
+.flowGrid .sketch {
+  min-width: 0;
+  margin: 0;
+}
+.flowGrid .sketch svg[role="img"] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 336/212;
+}
+.stopsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stopsList li {
+  display: grid;
+  gap: 4px;
+  border-inline-start: 3px solid var(--edge);
+  padding: 12px 16px;
+  position: relative;
+}
+.stopsList li:before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -6px;
+  top: 20px;
+  width: 9px;
+  height: 9px;
+  background: var(--blue);
+  border-radius: 50%;
+}
+.stopsList .nextLine {
+  background: #e9f4ff;
+  border-color: var(--blue);
+}
+.stopsList li > bdi {
+  color: var(--blue);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .flowGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nextVisit {
+    padding: 15px;
+  }
+}
+
+.nextVisit small,
+.nextVisit h2 {
+  color: #e4f4ff;
+  display: block;
+}
+.nextVisit .tryOptions {
+  margin: 8px 0;
+  background: #c1f6ed;
+  color: #064e49;
+}
+.flowTimes {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.flowTimes input {
+  padding-inline: 6px;
+}
+.flowActions {
+  margin: 0;
+}
+.compareDay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px 14px;
+  align-items: center;
+  font-size: 15px;
+}
+.compareDay > div {
+  display: contents;
+}
+.compareDay > b {
+  color: var(--blue);
+}
+.compareDay bdi {
+  font-variant-numeric: tabular-nums;
+}
+.compareDay bdi:last-child {
+  color: var(--blue);
+  font-weight: 800;
+}
+.tripReview .reviewAlert > bdi {
+  justify-self: start;
+}
+.tripReview .flowPanel .red {
+  font-size: 16px;
+}
+.tripReview .flowPanel label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.flowNav button {
+  min-width: 0;
+}
+@media (max-width: 440px) {
+  .flowNav {
+    gap: 4px;
+  }
+  .flowNav button {
+    padding-inline: 3px;
+  }
+  .flowActions button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+
+.todayHero > img {
+  display: none;
+}
+.flowGrid .stopsList .red {
+  color: #a12e28;
+  font-weight: 650;
+}
+.flowNav button[aria-current="page"]:hover,
+.flowActions button[aria-pressed="true"]:hover {
+  background: #003966;
+  color: white;
+}
+.compareDay > div > span {
+  font-weight: 650;
+}
+.compareDay > div:nth-child(even) > * {
+  background: var(--ice);
+}
+.compareDay > div > * {
+  padding-block: 7px;
+}
+.tripReview .flowTimes input {
+  width: 100%;
+}
+.tripReview .nextVisit .tryOptions {
+  font-size: 15px;
+}
+@media (min-width: 740px) {
+  .todayHero {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    padding: 0;
+    overflow: hidden;
+  }
+  .todayHero > img {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 100%;
+    height: 0;
+    object-fit: cover;
+  }
+  .todayHero > div {
+    grid-row: 1;
+    padding: 22px;
+  }
+  .tripReview .flowPanel:has(.compareDay) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 12px 26px;
+  }
+  .flowPanel:has(.compareDay) > * {
+    grid-column: 1;
+  }
+  .flowPanel:has(.compareDay) > .compareDay {
+    grid-column: 2;
+    grid-row: 1/5;
+    align-self: stretch;
+    padding: 12px;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+  }
+  .flowPanel:has(.compareDay) > .applyChoice {
+    grid-column: 2;
+    grid-row: 5/7;
+    align-self: center;
+  }
+}
+
+@media (min-width: 740px) {
+  .flowPanel:has(.compareDay) .compareDay {
+    display: grid;
+  }
+}
+.tripReview small {
+  line-height: 1.65;
+}
+.tripReview .flowPanel .compareDay bdi {
+  direction: ltr;
+}
+.flowNav button:focus-visible {
+  outline-offset: -4px;
+}
+.nextVisit button:focus-visible {
+  outline-color: white;
+}

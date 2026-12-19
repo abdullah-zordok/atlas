@@ -40,6 +40,12 @@ import { readyAt } from "./zones";
 import { RouteBook, example } from "./Multi";
 import { groups, town } from "./domain";
 import { Timeline, Distribution, Sketch } from "./Planner";
+import {Options} from "./Options";
+import type {Receipt} from "./flow";
+import { Today } from "./Today";
+import { Prepare } from "./Prepare";
+import type { Task } from "./flow";
+import { TripReview } from "./TripReview";
 import { conflicts } from "./route";
 import { city, cities, type Destination } from "./data";
 import {
@@ -69,6 +75,8 @@ import { CloudDock } from "./CloudDock";
 let replacing = false;
 const key = "atlas.v1";
 type Store = {
+  tasks?:Task[];
+  optionBack?:Receipt;
   version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
   trips: Trip[];
   active: string;
@@ -272,7 +280,7 @@ function App() {
       ? list[0] || selected
       : selected;
   const tr =
-    page === "plan" || page === "transfers"
+    page === "plan" || page === "transfers" || (["review","prepare","today","alternatives"].includes(page) && !!id)
       ? s.trips.find((x) => x.id === id)
       : guide
         ? s.trips.find(
@@ -291,7 +299,7 @@ function App() {
       .map((g) => city(g.slug).name[l])
       .join(a ? " ← " : " → ");
   useEffect(() => {
-    if ((page === "plan" || page === "transfers") && tr && s.active !== tr.id)
+    if ((page === "plan" || page === "transfers" || (["review","prepare","today","alternatives"].includes(page) && !!id)) && tr && s.active !== tr.id)
       update({ active: tr.id });
   }, [path, tr?.id]);
   const title = (x: Trip) =>
@@ -363,6 +371,22 @@ function App() {
     }
     put(x);
   }
+  function commitFlow(x:Trip,tasks=s.tasks??[],back?:Receipt|null){
+    try{
+      const current=load()
+      if (bad || replacing || !valid(x) || JSON.stringify(current.trips)!==JSON.stringify(s.trips) || JSON.stringify(current.tasks)!==JSON.stringify(s.tasks)) throw Error()
+      const next={...s,optionBack:back===undefined?s.optionBack:back??undefined,tasks,trips:s.trips.map(v=>v.id===x.id?x:v)}
+      localStorage.setItem(key,JSON.stringify(next))
+      synced.current=next
+      save(next)
+      tell("")
+      return true
+    }catch{
+      window.scrollTo(0,0)
+      tell(t("Could not save. Check storage or reload the latest version.","تعذّر الحفظ. راجع التخزين أو أعد تحميل أحدث نسخة."))
+      return false
+    }
+  }
   function open(d: Destination) {
     const navigate = () => {
       update({ selected: d.slug });
@@ -391,6 +415,7 @@ function App() {
     ["/trips", t("My trips", "رحلاتي"), BriefcaseBusiness],
     ["/budget", t("Budget", "الميزانية"), Wallet],
     ["/summary", t("Summary", "الملخص"), FileText],
+    ["/review", t("Review", "المراجعة"), FileText],
   ] as const;
   const fields = [
     [
@@ -589,7 +614,7 @@ function App() {
             {nav.map(([url, label, Icon], i) => {
               const active = path === url ||
                 (i === 0 && guide) ||
-                (i === 1 && (page === "plan" || page === "transfers"));
+                (i === 1 && (page === "plan" || page === "transfers")) || (i === 4 && ["review","prepare","today","alternatives"].includes(page));
               return (
               <button
                 key={url}
@@ -932,6 +957,8 @@ function App() {
                       onClick={() => {
                         if (confirm(t("Delete trip?", "حذف الرحلة؟")))
                           update({
+                            optionBack:s.optionBack?.id===x.id?undefined:s.optionBack,
+                            tasks:s.tasks?.filter(a=>a.trip!==x.id),
                             trips: s.trips.filter((y) => y !== x),
                             active: s.active === x.id ? "" : s.active,
                           });
@@ -962,7 +989,7 @@ function App() {
                 )}
               </>
             ) : !tr ||
-              !["plan", "budget", "summary", "transfers"].includes(page) ? (
+              !["plan", "budget", "summary", "transfers", "review","prepare","today","alternatives"].includes(page) ? (
               <>
                 <h1>
                   {nav.find(([u]) => u === path)?.[1] ||
@@ -976,7 +1003,13 @@ function App() {
                 <button onClick={() => go("/trips")}>{nav[1][1]}</button>{" "}
                 {importer}
               </>
-            ) : page === "transfers" ? (
+            ) : ["review","prepare","today","alternatives"].includes(page) ? <>
+            <div className="flowNav">
+            {["review","prepare","today","alternatives"].map((url,i)=><button key={url} aria-current={page===url?"page":undefined} onClick={()=>go("/"+url+"/"+trip.id)}>{[t("Review","المراجعة"),t("Prepare","التجهيز"),t("Today","اليوم"),t("Options","البدائل")][i]}</button>)}
+            </div>
+            {page==="alternatives"?<Options key={path} trip={trip} tasks={s.tasks??[]} back={s.optionBack} l={l} go={go} money={money} download={download} commit={commitFlow}/>:page==="today"?<Today key={trip.id} trip={trip} l={l} go={go}/>:page==="prepare"?<Prepare key={trip.id} trip={trip} tasks={s.tasks??[]} commit={commitFlow} l={l}/>: (
+              <TripReview transfers={()=>go("/transfers/"+trip.id)} key={trip.id} trip={trip} l={l} money={money} edit={edit} openDay={(day,visit) => { go("/plan/" + trip.id); pick(day); requestAnimationFrame(() => { const timeline = document.querySelectorAll<HTMLElement>(".timeline")[day]; const target = visit === undefined ? timeline : timeline?.querySelectorAll<HTMLButtonElement>(".event .quick button")[visit]; target?.scrollIntoView({block:"center"}); target?.focus({preventScroll:true}); }); }} budget={() => go("/budget")} />
+            )}</> : page === "transfers" ? (
               <ClockBoard
                 key={trip.id}
                 trip={trip}
@@ -1016,6 +1049,7 @@ function App() {
                     {(!multi || page !== "summary") && <Photo c={dest} />}
                   </div>
                 )}
+                {page === "plan" && <button onClick={() => go("/review/" + trip.id)}>{t("Review this trip", "راجع هذه الرحلة")}</button>}
                 {page === "plan" && (
                   <RouteBook
                     key={trip.id}
@@ -1082,7 +1116,7 @@ function App() {
                                   clock: trip.clock ?? "legacy",
                                 },
                               },
-                              null,
+                              (key,value)=>key==="prepId"?undefined:value,
                               hasStay(trip) ||
                                 trip.book ||
                                 trip.days.some((d) => d.flex)

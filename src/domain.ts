@@ -10,6 +10,7 @@ import { city } from "./data.ts";
 export const delta = (from: number, to: number) =>
   ((((to - from + 540) % 360) + 360) % 360) - 180;
 export type Stop = {
+  prepId?: string;
   slot?: { id: string; k: number; start: number; date: string };
   place: number;
   start: number;
