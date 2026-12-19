@@ -1,10 +1,11 @@
 import { dated, canRestore, scope } from "./move";
-import { MoveReview } from "./MoveReview";
 import { hasWeekly, hasPeriods, hasStay, overnight } from "./lodging";
-import { Lodging } from "./Stays.tsx";
+// Preserve the cascade when several views are visited in different orders.
+import "./move.css";
+import "./stays.css";
 import { info } from "./TransitPanel";
+import "./queue.css";
 import { section } from "./transit";
-import { Queue } from "./Queue";
 import React, { useState, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -34,18 +35,21 @@ import "@fontsource-variable/noto-sans-arabic/index.css";
 import "./style.css";
 import "./planner.css";
 import "./multi.css";
-import { CalendarExport } from "./CalendarExport";
-import { Leg, ClockBoard } from "./Clock";
+import "./agenda.css";
+import "./clock.css";
+import "./flex.css";
+import "./repair.css";
+import "./review.css";
+import "./statement.css";
+import "./ledger.css";
+import "./settlement.css";
+import { Sketch } from "./Sketch";
+import { example } from "./example";
+import { RouteBoundary } from "./RouteBoundary";
 import { readyAt } from "./zones";
-import { RouteBook, example } from "./Multi";
 import { groups, town } from "./domain";
-import { Timeline, Distribution, Sketch } from "./Planner";
-import {Options} from "./Options";
 import type {Receipt} from "./flow";
-import { Today } from "./Today";
-import { Prepare } from "./Prepare";
 import type { Task } from "./flow";
-import { TripReview } from "./TripReview";
 import { conflicts } from "./route";
 import { city, cities, type Destination } from "./data";
 import {
@@ -60,9 +64,7 @@ import {
   importTrip,
   type Trip,
 } from "./domain";
-import { Globe } from "./Globe";
 import { canUndoRepair } from "./repair";
-import Ledger from "./Ledger.tsx";
 import { minimum } from "./ledger.ts";
 import { mountCloud } from "../cloud/client.ts";
 import { snapshot } from "./snapshot.ts";
@@ -72,6 +74,9 @@ import "./actions.css";
 import "./access.css";
 import "./daily.css";
 import { CloudDock } from "./CloudDock";
+
+import { useViews } from "./views";
+
 let replacing = false;
 const key = "atlas.v1";
 type Store = {
@@ -228,9 +233,11 @@ function App() {
         warn(true);
       }
   }, [s]);
+  const afterOpen = useRef<(() => void) | undefined>(undefined);
   const calendarReturn = useRef<string | undefined>(undefined);
   useEffect(() => {
     window.onpopstate = (event) => {
+      afterOpen.current = undefined;
       setImportNote(null);
       calendarReturn.current = event.state?.calendarReview;
       route(location.pathname);
@@ -238,7 +245,7 @@ function App() {
       tell("");
     };
   }, []);
-  useEffect(() => {
+  function onReady() {
     window.scrollTo(0, 0);
     const calendarButton = document.querySelector<HTMLButtonElement>(".agendaHead");
     if (calendarButton && calendarReturn.current === calendarButton.dataset.trip) {
@@ -248,8 +255,12 @@ function App() {
     calendarReturn.current = undefined;
     document.title =
       "ATLAS · " + (document.querySelector("h1")?.textContent || "Explore");
-  }, [path]);
-  function go(url: string) {
+    const focus = afterOpen.current;
+    afterOpen.current = undefined;
+    focus?.();
+  }
+  function go(url: string, ready?: () => void) {
+    afterOpen.current = ready;
     setImportNote(null);
     if (location.pathname !== url) history.pushState({}, "", url);
     route(url);
@@ -294,6 +305,16 @@ function App() {
         ? groups(trip).find((g) => g.slug === c.slug)!.first
         : Math.min(which, trip.days.length - 1);
   const multi = groups(trip).length > 1;
+  const {
+    pending, failed, Globe, Timeline, RouteBook, Leg, ClockBoard, MoveReview,
+    Queue, Distribution, Ledger, Lodging, CalendarExport, Prepare, TripReview,
+    Today, Options, MapView,
+  } = useViews(
+    home || tr ? page : "missing",
+    multi,
+    page === "plan" && dated(trip),
+    page === "summary" && trip.days.some(d => d.flex?.applied),
+  );
   const pathName = (x: Trip) =>
     groups(x)
       .map((g) => city(g.slug).name[l])
@@ -653,6 +674,7 @@ function App() {
             <button onClick={() => setImportNote(null)}>{t("Dismiss", "إغلاق")}</button>
           </aside>
         )}
+        <RouteBoundary key={path} ready={onReady} l={l} pending={pending} failed={failed}>
         {home ? (
           <>
             <section className="hero">
@@ -1008,7 +1030,15 @@ function App() {
             {["review","prepare","today","alternatives"].map((url,i)=><button key={url} aria-current={page===url?"page":undefined} onClick={()=>go("/"+url+"/"+trip.id)}>{[t("Review","المراجعة"),t("Prepare","التجهيز"),t("Today","اليوم"),t("Options","البدائل")][i]}</button>)}
             </div>
             {page==="alternatives"?<Options key={path} trip={trip} tasks={s.tasks??[]} back={s.optionBack} l={l} go={go} money={money} download={download} commit={commitFlow}/>:page==="today"?<Today key={trip.id} trip={trip} l={l} go={go}/>:page==="prepare"?<Prepare key={trip.id} trip={trip} tasks={s.tasks??[]} commit={commitFlow} l={l}/>: (
-              <TripReview transfers={()=>go("/transfers/"+trip.id)} key={trip.id} trip={trip} l={l} money={money} edit={edit} openDay={(day,visit) => { go("/plan/" + trip.id); pick(day); requestAnimationFrame(() => { const timeline = document.querySelectorAll<HTMLElement>(".timeline")[day]; const target = visit === undefined ? timeline : timeline?.querySelectorAll<HTMLButtonElement>(".event .quick button")[visit]; target?.scrollIntoView({block:"center"}); target?.focus({preventScroll:true}); }); }} budget={() => go("/budget")} />
+              <TripReview transfers={()=>go("/transfers/"+trip.id)} key={trip.id} trip={trip} l={l} money={money} edit={edit} openDay={(day, visit) => {
+                go("/plan/" + trip.id, () => {
+                  const timeline = document.querySelectorAll<HTMLElement>(".timeline")[day];
+                  const target = visit === undefined ? timeline : timeline?.querySelectorAll<HTMLButtonElement>(".event .quick button")[visit];
+                  target?.scrollIntoView({ block: "center" });
+                  target?.focus({ preventScroll: true });
+                });
+                pick(day);
+              }} budget={() => go("/budget")} />
             )}</> : page === "transfers" ? (
               <ClockBoard
                 key={trip.id}
@@ -1052,6 +1082,7 @@ function App() {
                 {page === "plan" && <button onClick={() => go("/review/" + trip.id)}>{t("Review this trip", "راجع هذه الرحلة")}</button>}
                 {page === "plan" && (
                   <RouteBook
+                    MapView={MapView}
                     key={trip.id}
                     onTimes={() => go("/transfers/" + trip.id)}
                     trip={trip}
@@ -1064,6 +1095,7 @@ function App() {
                 )}
                 {page === "summary" && multi && (
                   <RouteBook
+                    MapView={MapView}
                     trip={trip}
                     title={title(trip)}
                     edit={edit}
@@ -1435,6 +1467,7 @@ function App() {
             )}
           </section>
         )}
+        </RouteBoundary>
       </main>
       <footer className="shell">
         <a href="/ASSETS.md" target="_blank" rel="noreferrer">

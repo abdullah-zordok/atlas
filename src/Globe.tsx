@@ -9,7 +9,26 @@ import {
 import { cities, type Destination } from "./data";
 import { delta } from "./domain";
 import { MapPin } from "lucide-react";
-import coarse from "./coarse.json";
+import coarse from "./outlines";
+import { decodeWorld } from "./world";
+
+declare const __ATLAS_WORLD__: string;
+const packed = typeof __ATLAS_WORLD__ !== "undefined" && __ATLAS_WORLD__;
+let loading: Promise<GeoPermissibleObjects[]> | undefined;
+
+function loadWorld() {
+  return loading ??= fetch(packed || "/world.json")
+    .then(response => {
+      if (!response.ok) throw new Error("Map unavailable");
+      return response.json();
+    })
+    .then(data => packed ? decodeWorld(data) : data)
+    .catch(error => {
+      loading = undefined;
+      throw error;
+    });
+}
+
 const grid = geoGraticule10();
 let detailed: GeoPermissibleObjects[] | undefined;
 const target = (c: Destination): [number, number] => [
@@ -135,8 +154,7 @@ export function Globe({
     animate(begin);
     window.addEventListener("resize", resize);
     if (!detailed)
-      fetch("/world.json")
-        .then((r) => r.json())
+      loadWorld()
         .then((data) => {
           if (Array.isArray(data) && data.length === 2) {
             detailed = data;

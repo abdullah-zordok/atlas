@@ -16,7 +16,7 @@ import "./agenda.css";
 type Props = {
   trip: Trip;
   l: number;
-  go: (url: string) => void;
+  go: (url: string, ready?: () => void) => void;
   download: (name: string, data: string) => void;
 };
 export function CalendarExport({ trip, l, go, download }: Props) {
@@ -65,33 +65,30 @@ export function CalendarExport({ trip, l, go, download }: Props) {
     const legacy = e.issue === "legacy",
       leg = e.k < 0;
     history.replaceState({ ...history.state, calendarReview: trip.id }, "");
-    go((legacy || leg ? "/transfers/" : "/plan/") + trip.id);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const timeline = document.querySelectorAll(".timeline")[e.i];
-        const target = legacy
-          ? document.querySelector(".modeBanner button")
-          : leg
-            ? document
-                .querySelectorAll(".timeBoard .ticket")
-                [
-                  trip.days.slice(0, e.i).filter((d) => d.transfer).length
-                ]?.querySelector(
-                  "input:not(:disabled),select:not(:disabled),button",
-                )
-            : timeline?.querySelectorAll(".event .quick button")[e.k];
-        if (target instanceof HTMLElement) {
-          if (
-            !legacy &&
-            !leg &&
-            target.getAttribute("aria-expanded") !== "true"
-          )
-            target.click();
-          target.focus({ preventScroll: true });
-          target.scrollIntoView({ block: "center" });
-        }
-      }),
-    );
+    go((legacy || leg ? "/transfers/" : "/plan/") + trip.id, () => {
+      const timeline = document.querySelectorAll(".timeline")[e.i];
+      const target = legacy
+        ? document.querySelector(".modeBanner button")
+        : leg
+          ? document
+              .querySelectorAll(".timeBoard .ticket")
+              [
+                trip.days.slice(0, e.i).filter((d) => d.transfer).length
+              ]?.querySelector(
+                "input:not(:disabled),select:not(:disabled),button",
+              )
+          : timeline?.querySelectorAll(".event .quick button")[e.k];
+      if (target instanceof HTMLElement) {
+        if (
+          !legacy &&
+          !leg &&
+          target.getAttribute("aria-expanded") !== "true"
+        )
+          target.click();
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center" });
+      }
+    });
   }
   return (
     <div className="agenda">
