@@ -47,7 +47,7 @@ export function TripReview({
           <small>{t("Visits to review", "زيارات تحتاج مراجعة")}</small>
           <strong>{n(count)}</strong>
           <small>
-            {n(causes)} {t("reasons", "أسباب")}
+            {t("Reasons", "عدد الأسباب")} · {n(causes)}
           </small>
         </div>
         <div>
