@@ -103,8 +103,30 @@ function worldAsset(): Plugin {
   };
 }
 
+// Keep the first render independent of the stylesheet round trip.
+// Route-specific styles still load with their respective dynamic imports.
+function inlineEntryStyles(): Plugin {
+  return {
+    name: "atlas-inline-entry-styles",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, { bundle }) {
+        return html.replace(
+          /<link rel="stylesheet"[^>]* href="\/(assets\/index-[\w-]+\.css)"[^>]*>/g,
+          (link, path) => {
+            const file = bundle?.[path];
+            if (file?.type !== "asset" || typeof file.source !== "string" || /<\/style/i.test(file.source)) return link;
+            return "<style>" + file.source + "</style>";
+          },
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [worldAsset()],
+  plugins: [worldAsset(), inlineEntryStyles()],
   build: {
     rollupOptions: {
       output: {
