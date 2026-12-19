@@ -26,7 +26,7 @@ export class RouteBoundary extends Component<Props> {
           </button>
         </aside>
       );
-    if (this.props.pending) return <div className="shell inner" role="status">{l ? "جارٍ التحميل…" : "Loading…"}</div>;
+    if (this.props.pending) return <div className="shell inner pendingView" role="status">{l ? "جارٍ التحميل…" : "Loading…"}</div>;
     return (
       <>
         {children}

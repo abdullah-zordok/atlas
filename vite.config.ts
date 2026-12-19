@@ -1,11 +1,18 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { deepStrictEqual } from "node:assert";
-import { encodeWorld, decodeWorld, packOutlines, unpackOutlines } from "./src/world";
+import {
+  encodeWorld,
+  decodeWorld,
+  packOutlines,
+  unpackOutlines,
+} from "./src/world";
 import { defineConfig, type Plugin } from "vite";
 
 function packedJSON(path: string) {
-  const world = JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+  const world = JSON.parse(
+    readFileSync(new URL(path, import.meta.url), "utf8"),
+  );
   const packed = encodeWorld(world);
   // Fail the build rather than silently losing detail if the source changes.
   deepStrictEqual(decodeWorld(packed), world);
@@ -23,9 +30,15 @@ function worldAsset(): Plugin {
       const outlines = packedJSON("./src/coarse.json");
       binary = packOutlines(outlines);
       deepStrictEqual(unpackOutlines(binary), outlines);
-      const digest = createHash("sha256").update(binary).digest("hex").slice(0, 12);
+      const digest = createHash("sha256")
+        .update(binary)
+        .digest("hex")
+        .slice(0, 12);
       outlineName = `assets/outlines-${digest}.bin`;
-      const hash = createHash("sha256").update(source).digest("hex").slice(0, 12);
+      const hash = createHash("sha256")
+        .update(source)
+        .digest("hex")
+        .slice(0, 12);
       fileName = `assets/world-${hash}.json`;
       return {
         define: {
@@ -33,6 +46,55 @@ function worldAsset(): Plugin {
           __ATLAS_OUTLINES__: JSON.stringify("/" + outlineName),
         },
       };
+    },
+    // Only warm assets used by the visible route.
+    transformIndexHtml: {
+      order: "post",
+      handler(_, context) {
+        // Discover the font after the critical stylesheet. An earlier
+        // preload competes with the application entry on mobile networks.
+        const font = Object.keys(context.bundle ?? {}).find((path) =>
+          path.startsWith("assets/manrope-latin-wght-normal-"),
+        );
+        const modules = Object.values(context.bundle ?? {})
+          .filter(
+            (item) =>
+              item.type === "chunk" &&
+              ["Globe", "d3-geo", "world"].includes(item.name),
+          )
+          .map((item) => "/" + item.fileName);
+        const planner = Object.values(context.bundle ?? {})
+          .filter(
+            (item) =>
+              item.type === "chunk" &&
+              ["Planner", "Multi", "Clock", "Queue", "RepairPanel"].includes(
+                item.name,
+              ),
+          )
+          .map((item) => "/" + item.fileName);
+        return [
+          {
+            tag: "script",
+            injectTo: "head",
+            children: `if(location.pathname==="/" || location.pathname.startsWith("/plan/")){
+            const hint=(href,as)=>{
+              const link=document.createElement("link");
+              link.rel=as?"preload":"modulepreload";
+              if(as) link.as=as;
+              if(as!=="image") link.crossOrigin="anonymous";
+              link.href=href;
+              document.head.append(link);
+            };
+            ${font ? 'hint("/' + font + '","font");' : ''}
+            if(location.pathname==="/"){
+            try{if(!localStorage.getItem("atlas.v1"))hint("/paris-sm.webp","image")}catch{}
+            for(const path of ${JSON.stringify(modules)})hint(path);
+            hint("/${outlineName}","fetch");
+            }else for(const path of ${JSON.stringify(planner)})hint(path);
+          }`,
+          },
+        ];
+      },
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName, source });

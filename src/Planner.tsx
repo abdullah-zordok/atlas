@@ -64,7 +64,7 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
   }
   const day = (j: number) => t("Day ", "اليوم ") + n(j + 1);
   return (
-    <section className="timeline">
+    <section className="timeline" tabIndex={-1}>
       <div className="dayHead">
         <h2>
           {day(i)} <span>{date}</span>

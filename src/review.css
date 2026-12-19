@@ -251,9 +251,6 @@
     grid-column: span 2;
     padding: 3px;
   }
-  .flowNav button:nth-child(n + 4) {
-    grid-column: span 3;
-  }
   .flowActions button {
     font-size: 13px;
     padding-inline: 10px;

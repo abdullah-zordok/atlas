@@ -19,6 +19,7 @@ import {
   type Trip,
   type Transfer,
   appendCity,
+  town,
   day,
   groups,
   connectionIssue,
@@ -34,6 +35,25 @@ function strings(l: number) {
   const clock = (v: number) => time(v).replace(/\d/g, (x) => n(+x));
   return { t, n, clock };
 }
+export function TripShortcuts({trip,l,go,date}:{
+  trip: Trip; l: number; go: (url:string)=>void; date: (i:number)=>string
+}) {
+  const {t,n}=strings(l);
+  return <div className="tripShortcuts">
+    <button onClick={()=>go("/review/"+trip.id)}>{t("Review this trip","راجع هذه الرحلة")}</button>
+    <button data-testid="open-day-load" onClick={()=>go("/day-load/"+trip.id)}>{t("Day load","ازدحام الأيام")}</button>
+    <select value="" aria-label={t("Jump to day","انتقل إلى يوم")} onChange={e=>{
+      if(!e.target.value) return;
+      const target=document.querySelectorAll<HTMLElement>(".timeline")[+e.target.value];
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"start"});
+    }}>
+      <option value="" disabled>{t("Jump to day","انتقل إلى يوم")}</option>
+      {trip.days.map((_,i)=><option value={i} key={i}>{n(i+1)} · {city(town(trip,i)).name[l]} · {date(i)}</option>)}
+    </select>
+  </div>
+}
+
 export function RouteBook({
   MapView,
   trip,
@@ -145,7 +165,9 @@ export function RouteBook({
               l={l}
             /> : <div className="cityMap" role="status">{t("Loading map…", "جارٍ تحميل الخريطة…")}</div>}
             <div className="cityPoster">
-              <img src={"/" + c.slug + ".webp"} alt={c.name[l]} />
+              <img src={"/" + c.slug + ".webp"} alt={c.name[l]} fetchPriority="high"
+                srcSet={"/" + c.slug + "-sm.webp 480w, /" + c.slug + ".webp 1200w"}
+                sizes="(max-width:600px) 94vw, 560px" />
               <div>
                 <span>
                   <MapPin size={16} />

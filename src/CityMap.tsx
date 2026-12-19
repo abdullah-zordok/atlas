@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   geoEquirectangular,
   geoPath,
@@ -50,7 +51,10 @@ export function MapView({
       [0, 0],
       [640, 304],
     ]);
-  const path = geoPath(projection);
+  const [grid, coast, borders] = useMemo(() => {
+    const path = geoPath(projection);
+    return [geoGraticule10(), ...land].map(shape => path(shape as GeoPermissibleObjects) || "");
+  }, [mid, scale, south, north]);
   const points = towns.map((c, i) => [
     320 + xs[i] * scale,
     152 + ((south + north) / 2 - c.lat) * scale,
@@ -83,10 +87,10 @@ export function MapView({
         role="img"
         aria-label={towns.map((c) => c.name[l]).join(" → ")}
       >
-        <path d={path(geoGraticule10()) || ""} fill="none" stroke="#ffffff42" />
-        <path d={path(land[0] as GeoPermissibleObjects) || ""} fill="#e8f4fc" />
+        <path d={grid} fill="none" stroke="#ffffff42" />
+        <path d={coast} fill="#e8f4fc" />
         <path
-          d={path(land[1] as GeoPermissibleObjects) || ""}
+          d={borders}
           fill="none"
           stroke="#98bfd9"
         />

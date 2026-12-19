@@ -67,12 +67,17 @@ export function unpackOutlines(bytes: Uint8Array): Packed {
     throw new Error("Invalid map outline");
   }
   function lines() {
-    return Array.from({ length: get() }, () =>
-      Array.from({ length: get() }, () => {
+    const count = get();
+    const result: number[][] = [];
+    for (let i=0; i<count; i++) {
+      const size = get(), row = new Array<number>(size);
+      for (let j=0; j<size; j++) {
         const n = get();
-        return (n >>> 1) ^ -(n & 1);
-      }),
-    );
+        row[j] = (n >>> 1) ^ -(n & 1);
+      }
+      result.push(row);
+    }
+    return result;
   }
   return [Array.from({ length: get() }, lines), lines()];
 }

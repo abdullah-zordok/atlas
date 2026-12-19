@@ -1,0 +1,51 @@
+.tripShortcuts {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.tripShortcuts button,
+.tripShortcuts select {
+  color: var(--blue);
+  padding-inline: 12px;
+}
+.tripShortcuts button:nth-child(2) {
+  background: #edf5fa;
+  border-color: #a5c7df;
+}
+.tripShortcuts select {
+  max-width: 220px;
+}
+.timeline {
+  scroll-margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .tripShortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .tripShortcuts button,
+  .tripShortcuts select {
+    font-size: 13px;
+    padding-inline: 3px;
+    min-height: 46px;
+  }
+  .tripShortcuts select {
+    width: 100%;
+  }
+}
+/* Keep the footer below the fold while the route loads. */
+.shell.pendingView {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.cityMap[role="status"] {
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.stage .landscape > img {
+  position: absolute;
+  inset: 0;
+}

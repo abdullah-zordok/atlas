@@ -23,18 +23,21 @@ const budget = chunk(() => import("./BudgetPanels"));
 const calendar = chunk(() => import("./CalendarExport"));
 const review = chunk(() => import("./TripReview"));
 const prepare = chunk(() => import("./Prepare"));
+// Warm the first screen before React commits the header and view.
+if (location.pathname === "/") void globe.load().catch(() => {});
+const dayLoad = chunk(() => import("./DayLoadView"));
 const packing = chunk(() => import("./Packing.tsx"));
 const today = chunk(() => import("./Today"));
 const options = chunk(() => import("./Options"));
 
 type Chunk = ReturnType<typeof chunk<unknown>>;
 const screens = new Map<string, Chunk[]>([
-  ["", [globe]],
   ["review", [review]],
   ["today", [today]],
   ["alternatives", [options]],
   ["prepare", [prepare]],
   ["packing", [packing]],
+  ["day-load", [dayLoad]],
   ["plan", [planner, route, clock]],
   ["transfers", [clock]],
   ["budget", [budget]],
@@ -56,12 +59,17 @@ export function useViews(page: string, multi: boolean, dated: boolean, queued: b
   // Loading a map after adding a second city must not remount the editor
   // and discard its undo. Summary waits for the map before allowing print.
   const pending = parts.some(part => !part.module);
+  if (!page) parts.push(globe);
   if (multi && page === "plan") parts.push(map);
   const loading = parts.some(part => !part.module);
   useLayoutEffect(() => {
     if (!loading) return;
     let active = true;
-    Promise.all(parts.map(part => part.load())).then(
+    const required = parts.filter(part => page !== "plan" || part !== map);
+    if (page === "plan" && multi) {
+      map.load().then(() => { if (active) update(); }, () => { if (active) setErrorPage(page); });
+    }
+    Promise.all(required.map(part => part.load())).then(
       () => { if (active) update(); },
       () => { if (active) setErrorPage(page); },
     );
@@ -70,7 +78,7 @@ export function useViews(page: string, multi: boolean, dated: boolean, queued: b
 
   return {
     pending, failed: errorPage === page,
-    Globe: globe.module?.Globe ?? unavailable,
+    Globe: globe.module?.Globe,
     Timeline: planner.module?.Timeline ?? unavailable,
     MapView: map.module?.MapView,
     RouteBook: route.module?.RouteBook ?? unavailable,
@@ -82,6 +90,8 @@ export function useViews(page: string, multi: boolean, dated: boolean, queued: b
     Ledger: budget.module?.Ledger ?? unavailable,
     Lodging: budget.module?.Lodging ?? unavailable,
     CalendarExport: calendar.module?.CalendarExport ?? unavailable,
+    TripShortcuts: route.module?.TripShortcuts ?? unavailable,
+    DayLoad: dayLoad.module?.DayLoad ?? unavailable,
     Packing: packing.module?.Packing ?? unavailable,
     Prepare: prepare.module?.Prepare ?? unavailable,
     TripReview: review.module?.TripReview ?? unavailable,

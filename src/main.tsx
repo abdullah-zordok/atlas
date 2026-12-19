@@ -73,12 +73,13 @@ import "./composition.css";
 import "./actions.css";
 import "./access.css";
 import "./daily.css";
+import "./tripNav.css";
 import { CloudDock } from "./CloudDock";
 
 import { useViews } from "./views";
 import { clearBags } from "./bagKey";
 
-const flowPages = ["review", "prepare", "packing", "today", "alternatives"];
+const flowPages = ["review", "prepare", "packing", "today", "alternatives", "day-load"];
 
 let replacing = false;
 const key = "atlas.v1";
@@ -124,6 +125,15 @@ try {
 } catch {
   bad = true;
 }
+// Start the actual itinerary cover before the planner and map chunks finish.
+const openingTrip = initial.trips.find(x => location.pathname === "/plan/" + x.id);
+if (openingTrip && groups(openingTrip).length > 1) {
+  const image = new Image();
+  image.fetchPriority = "high";
+  image.sizes = "(max-width:600px) 94vw, 560px";
+  image.srcset = "/" + openingTrip.slug + "-sm.webp 480w, /" + openingTrip.slug + ".webp 1200w";
+  image.src = "/" + openingTrip.slug + ".webp";
+}
 function download(name: string, data: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -163,6 +173,7 @@ function Photo({ c, small = false, preview = false }: {
     <button onClick={() => set(false)}>↻ {c.name.join(" · ")}</button>
   ) : (
     <img
+      fetchPriority={preview ? "high" : undefined}
       data-city={c.slug}
       onLoad={preview ? (e) => { e.currentTarget.dataset.ready = "true"; } : undefined}
       alt={c.name[document.documentElement.lang === "ar" ? 1 : 0]}
@@ -322,7 +333,7 @@ function App() {
   const {
     pending, failed, Globe, Timeline, RouteBook, Leg, ClockBoard, MoveReview,
     Queue, Distribution, Ledger, Lodging, CalendarExport, Prepare, TripReview,
-    Today, Options, MapView, Packing,
+    Today, Options, MapView, Packing, DayLoad, TripShortcuts,
   } = useViews(
     home || tr ? page : "missing",
     multi,
@@ -695,13 +706,13 @@ function App() {
             <section className="hero">
               <div className="shell stage">
                 <div className="map">
-                  <Globe
+                  {Globe ? <Globe
                     select={(d) => update({ selected: d.slug })}
                     c={c}
                     list={list}
                     open={open}
                     l={l}
-                  />
+                  /> : <div className="globe" dir="ltr" role="status" aria-label={t("Loading map","تحميل الخريطة")} />}
                 </div>
                 {list.length ? (
                   <article>
@@ -1044,9 +1055,13 @@ function App() {
               </>
             ) : flowPages.includes(page) ? <>
             <div className="flowNav">
-            {flowPages.map((url,i)=><button key={url} aria-current={page===url?"page":undefined} onClick={()=>go("/"+url+"/"+trip.id)}>{[t("Review","المراجعة"),t("Prepare","التجهيز"),t("Packing","الحقيبة"),t("Today","اليوم"),t("Options","البدائل")][i]}</button>)}
+            {flowPages.map((url,i)=><button key={url} aria-current={page===url?"page":undefined} onClick={()=>go("/"+url+"/"+trip.id)}>{[t("Review","المراجعة"),t("Prepare","التجهيز"),t("Packing","الحقيبة"),t("Today","اليوم"),t("Options","البدائل"),t("Day load","الازدحام")][i]}</button>)}
             </div>
-            {page==="packing"?<Packing trip={trip} key={trip.id} l={l}/>:page==="alternatives"?<Options key={path} trip={trip} tasks={s.tasks??[]} back={s.optionBack} l={l} go={go} money={money} download={download} commit={commitFlow}/>:page==="today"?<Today key={trip.id} trip={trip} l={l} go={go}/>:page==="prepare"?<Prepare packing={()=>go("/packing/"+trip.id)} key={trip.id} trip={trip} tasks={s.tasks??[]} commit={commitFlow} l={l}/>: (
+            {page==="day-load" ? (
+              <DayLoad key={trip.id} trip={trip} l={l} commit={commitFlow}
+                openDay={i=>go("/plan/"+trip.id,()=>document.querySelectorAll<HTMLElement>(".timeline")[i]?.focus())}
+              />
+            ) : page==="packing"?<Packing trip={trip} key={trip.id} l={l}/>:page==="alternatives"?<Options key={path} trip={trip} tasks={s.tasks??[]} back={s.optionBack} l={l} go={go} money={money} download={download} commit={commitFlow}/>:page==="today"?<Today key={trip.id} trip={trip} l={l} go={go}/>:page==="prepare"?<Prepare packing={()=>go("/packing/"+trip.id)} key={trip.id} trip={trip} tasks={s.tasks??[]} commit={commitFlow} l={l}/>: (
               <TripReview transfers={()=>go("/transfers/"+trip.id)} key={trip.id} trip={trip} l={l} money={money} edit={edit} openDay={(day, visit) => {
                 go("/plan/" + trip.id, () => {
                   const timeline = document.querySelectorAll<HTMLElement>(".timeline")[day];
@@ -1096,7 +1111,7 @@ function App() {
                     {(!multi || page !== "summary") && <Photo c={dest} />}
                   </div>
                 )}
-                {page === "plan" && <button onClick={() => go("/review/" + trip.id)}>{t("Review this trip", "راجع هذه الرحلة")}</button>}
+                {page === "plan" && <TripShortcuts trip={trip} l={l} go={go} date={dayDate} />}
                 {page === "plan" && (
                   <RouteBook
                     MapView={MapView}
