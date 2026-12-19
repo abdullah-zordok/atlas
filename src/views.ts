@@ -20,7 +20,7 @@ const clock = chunk(() => import("./Clock"));
 const move = chunk(() => import("./MoveReview"));
 const queue = chunk(() => import("./Queue"));
 const budget = chunk(() => import("./BudgetPanels"));
-const calendar = chunk(() => import("./CalendarExport"));
+const summary = chunk(() => import("./Summary"));
 const review = chunk(() => import("./TripReview"));
 const prepare = chunk(() => import("./Prepare"));
 // Warm the first screen before React commits the header and view.
@@ -41,7 +41,7 @@ const screens = new Map<string, Chunk[]>([
   ["plan", [planner, route, clock]],
   ["transfers", [clock]],
   ["budget", [budget]],
-  ["summary", [budget, calendar]],
+  ["summary", [summary]],
 ]);
 
 function unavailable(): never {
@@ -89,7 +89,7 @@ export function useViews(page: string, multi: boolean, dated: boolean, queued: b
     Distribution: budget.module?.Distribution ?? unavailable,
     Ledger: budget.module?.Ledger ?? unavailable,
     Lodging: budget.module?.Lodging ?? unavailable,
-    CalendarExport: calendar.module?.CalendarExport ?? unavailable,
+    Summary: summary.module?.Summary ?? unavailable,
     TripShortcuts: route.module?.TripShortcuts ?? unavailable,
     DayLoad: dayLoad.module?.DayLoad ?? unavailable,
     Packing: packing.module?.Packing ?? unavailable,

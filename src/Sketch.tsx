@@ -1,3 +1,4 @@
+import type { Segment } from "./transit";
 import { Route } from "lucide-react";
 import { type Trip, type Stop, time } from "./domain";
 import { city } from "./data";
@@ -10,6 +11,21 @@ export function words(l: number) {
   const distance = (v: number) => n(v) + " " + t("km", "كم");
   const clock = (v: number) => time(v).replace(/\d/g, (d) => n(+d));
   return { locale, t, n, distance, clock };
+}
+export function segmentInfo(l: number, s: Segment) {
+  const { t, n } = words(l),
+    min = (v: number) => n(v) + t(" min", " د");
+  return s.uncertain
+    ? t("Check local clock", "راجع الساعة المحلية")
+    : (s.available < 0
+        ? t("Overlap ", "تداخل ") + min(-s.available)
+        : min(s.available) + t(" available", " متاحة")) +
+        " · " +
+        (s.short
+          ? min(s.short) + t(" short", " ناقصة")
+          : s.required === s.available
+            ? t("Exact fit", "تكفي بالضبط")
+            : min(s.available - s.required) + t(" spare", " فائضة"));
 }
 export function Sketch({
   trip,

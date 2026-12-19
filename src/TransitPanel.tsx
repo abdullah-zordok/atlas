@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Footprints, Undo2, ChevronDown, ArrowRight } from "lucide-react";
 import { town, type Trip, type Transit } from "./domain";
 import { city } from "./data";
-import { section, setTransit, undoTransit, type Segment } from "./transit";
-import { Sketch, words } from "./Sketch";
+import { section, setTransit, undoTransit } from "./transit";
+import { Sketch, words, segmentInfo as info } from "./Sketch";
 import "./transit.css";
 type Props = {
   trip: Trip;
@@ -11,21 +11,7 @@ type Props = {
   l: number;
   edit: (fn: (x: Trip) => void) => void;
 };
-export function info(l: number, s: Segment) {
-  const { t, n } = words(l),
-    min = (v: number) => n(v) + t(" min", " د");
-  return s.uncertain
-    ? t("Check local clock", "راجع الساعة المحلية")
-    : (s.available < 0
-        ? t("Overlap ", "تداخل ") + min(-s.available)
-        : min(s.available) + t(" available", " متاحة")) +
-        " · " +
-        (s.short
-          ? min(s.short) + t(" short", " ناقصة")
-          : s.required === s.available
-            ? t("Exact fit", "تكفي بالضبط")
-            : min(s.available - s.required) + t(" spare", " فائضة"));
-}
+export { info };
 export function TransitPanel(props: Props) {
   const { trip, i, l, edit } = props,
     { t, n } = words(l),

@@ -67,7 +67,7 @@ function worldAsset(): Plugin {
           .filter(
             (item) =>
               item.type === "chunk" &&
-              ["Planner", "Multi", "Clock", "Queue", "RepairPanel"].includes(
+              ["Planner", "Multi", "Clock", "Queue", "RepairPanel", "Sketch"].includes(
                 item.name,
               ),
           )

@@ -1,11 +1,10 @@
 import { dated, canRestore, scope } from "./move";
-import { hasWeekly, hasPeriods, hasStay, overnight } from "./lodging";
+import { hasWeekly, hasPeriods, hasStay } from "./lodging";
 // Preserve the cascade when several views are visited in different orders.
 import "./move.css";
 import "./stays.css";
-import { info } from "./TransitPanel";
+import "./transit.css";
 import "./queue.css";
-import { section } from "./transit";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -19,8 +18,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Trash2,
-  Printer,
-  Download,
   Upload,
   Copy,
   MapPin,
@@ -43,14 +40,12 @@ import "./review.css";
 import "./statement.css";
 import "./ledger.css";
 import "./settlement.css";
-import { Sketch } from "./Sketch";
 import { example } from "./example";
 import { RouteBoundary } from "./RouteBoundary";
 import { readyAt } from "./zones";
 import { groups, town } from "./domain";
 import type {Receipt} from "./flow";
 import type { Task } from "./flow";
-import { conflicts } from "./route";
 import { city, cities, type Destination } from "./data";
 import {
   day,
@@ -58,7 +53,6 @@ import {
   cost,
   total,
   next,
-  time,
   localDate,
   valid,
   importTrip,
@@ -337,7 +331,7 @@ function App() {
   const multi = groups(trip).length > 1;
   const {
     pending, failed, Globe, Timeline, RouteBook, Leg, ClockBoard, MoveReview,
-    Queue, Distribution, Ledger, Lodging, CalendarExport, Prepare, TripReview,
+    Queue, Distribution, Ledger, Lodging, Summary, Prepare, TripReview,
     Today, Options, MapView, Packing, DayLoad, TripShortcuts,
   } = useViews(
     home || tr ? page : "missing",
@@ -1140,172 +1134,9 @@ function App() {
                   />
                 )}
                 {page === "summary" ? (
-                  <>
-                    <div className="actions">
-                      <button
-                        className="primary"
-                        onClick={() => window.print()}
-                      >
-                        <Printer size={18} />
-                        {t("Print / PDF", "طباعة / PDF")}
-                      </button>
-                      <button
-                        onClick={() =>
-                          download(
-                            "atlas.json",
-                            JSON.stringify(
-                              {
-                                version: trip.book?.settlements?.length
-                                  ? 11
-                                  : hasWeekly(trip)
-                                    ? 10
-                                    : hasPeriods(trip)
-                                      ? 9
-                                      : hasStay(trip)
-                                        ? 8
-                                        : trip.transit ||
-                                            trip.priorTransit !== undefined
-                                          ? 7
-                                          : trip.days.some(
-                                                (d) => d.flex?.queueId,
-                                              )
-                                            ? 6
-                                            : trip.days.some((d) => d.flex)
-                                              ? 5
-                                              : trip.book
-                                                ? 4
-                                                : 3,
-                                trip: {
-                                  ...trip,
-                                  moveBack: undefined,
-                                  repairBack: undefined,
-                                  clock: trip.clock ?? "legacy",
-                                },
-                              },
-                              (key,value)=>key==="prepId"?undefined:value,
-                              hasStay(trip) ||
-                                trip.book ||
-                                trip.days.some((d) => d.flex)
-                                ? 0
-                                : 2,
-                            ),
-                          )
-                        }
-                      >
-                        <Download size={18} />
-                        {t("Export JSON", "تصدير JSON")}
-                      </button>
-                      <button
-                        onClick={() =>
-                          download(
-                            "places.txt",
-                            [
-                              ...groups(trip).flatMap((g) => [
-                                city(g.slug).name[l],
-                                ...trip.days
-                                  .slice(g.first, g.first + g.count)
-                                  .flatMap((d) =>
-                                    d.stops.map(
-                                      (o) =>
-                                        city(g.slug).places[o.place].name[l],
-                                    ),
-                                  ),
-                              ]),
-                            ].join("\n"),
-                          )
-                        }
-                      >
-                        {t("Download places only", "تنزيل الأماكن فقط")}
-                      </button>
-                      {importer}
-                    </div>
-                    <CalendarExport
-                      key={trip.id}
-                      trip={trip}
-                      l={l}
-                      go={go}
-                      download={download}
-                    />
-                    <Distribution trip={trip} l={l} money={money} />
-                    <Lodging
-                      key={"paper-stay-" + trip.id}
-                      trip={trip}
-                      l={l}
-                      money={money}
-                    />
-                    {trip.days.map((d, i) => (
-                      <section className="row printDay" key={i}>
-                        {d.transfer && (
-                          <Leg trip={trip} i={i} money={money} l={l} />
-                        )}
-                        {!d.stops.length && (
-                          <small>{t("No visits", "لا زيارات")}</small>
-                        )}
-                        {!!d.stops.length && (
-                          <Sketch
-                            trip={trip}
-                            slug={town(trip, i)}
-                            l={l}
-                            stops={d.stops}
-                          />
-                        )}
-                        <h2>
-                          {multi && city(town(trip, i)).name[l] + " · "}
-                          {D(i)} · {dayDate(i)}
-                        </h2>
-                        {d.flex?.applied && (
-                          <Queue
-                            trip={trip}
-                            i={i}
-                            l={l}
-                            money={money}
-                            edit={edit}
-                          />
-                        )}
-                        {d.stops.map((o, k) => (
-                          <p key={k}>
-                            <b>{n(k + 1)}. </b>
-                            <bdi>
-                              {time(o.start).replace(/\d/g, (v) => n(+v))} –{" "}
-                              {time(o.start + o.duration).replace(/\d/g, (v) =>
-                                n(+v),
-                              )}
-                            </bdi>{" "}
-                            · {city(town(trip, i)).places[o.place].name[l]} ·{" "}
-                            <bdi>{money(o.price * trip.party)}</bdi> ·{" "}
-                            {n(o.duration)} {t("min", "د")}{" "}
-                            {o.fixed && t(" · Fixed", " · مثبّت")}{" "}
-                            {o.start + o.duration >= 1440 &&
-                              t("Next day", "اليوم التالي")}{" "}
-                            {conflicts(trip, i, k) && t("Overlap", "تداخل")}
-                            {trip.transit && k > 0 && (
-                              <small>
-                                {t("From previous visit", "من الزيارة السابقة")}{" "}
-                                · {info(l, section(trip, i, d.stops[k - 1], o))}
-                              </small>
-                            )}
-                          </p>
-                        ))}
-                        <small>
-                          {t("Lodging", "الإقامة")} {money(overnight(trip, i))}{" "}
-                          · {t("Transport", "النقل")} {money(d.transport)} ·{" "}
-                          {d.label || t("Other", "أخرى")} {money(d.extra)}
-                        </small>
-                        <b>{money(cost(trip, i))}</b>
-                      </section>
-                    ))}
-                    <h2>
-                      {t("Planned total", "الإجمالي المخطط")} ·{" "}
-                      <bdi>{money(total(trip))}</bdi>
-                    </h2>
-                    {trip.book && (
-                      <Ledger
-                        key={"paper-ledger-" + trip.id}
-                        trip={trip}
-                        l={l}
-                      />
-                    )}
-                  </>
+                  <Summary
+                    {...{ trip, l, go, download, money, dayDate, D, edit, importer, multi, Leg, Queue }}
+                  />
                 ) : page === "budget" ? (
                   <>
                     {totalBar}
