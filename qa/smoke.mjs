@@ -175,7 +175,7 @@ try {
     );
     assert.match(await page.locator(".bar strong").innerText(), /500/);
     await click("العربية");
-    await page.locator("nav button").last().click();
+    await page.locator("nav button").nth(3).click();
     await shot("summary-ar");
     if (width === 1440)
       await page.pdf({ path: resolve("qa/arabic.pdf"), format: "A4" });
@@ -218,7 +218,7 @@ try {
     await shot("timeline-ar");
     await page.locator("nav button").nth(2).click();
     await shot("budget-ar");
-    await page.locator("nav button").last().click();
+    await page.locator("nav button").nth(3).click();
     await shot("route-print-ar");
     if (width === 1440)
       await page.pdf({ path: resolve("qa/route-arabic.pdf"), format: "A4" });
@@ -241,14 +241,14 @@ try {
         first,
         { ...first, start: 720, fixed: false },
       ];
-      await page.locator("nav button").last().click();
+      await page.locator("nav button").nth(3).click();
       await page.locator("input[type=file]").setInputFiles({
         name: "same.json",
         mimeType: "application/json",
         buffer: Buffer.from(JSON.stringify(identical)),
       });
       await page.waitForURL("**/plan/*");
-      assert.equal(await page.locator(".sketch > svg g").count(), 1);
+      assert.equal(await page.locator(".sketch svg[role=img] g").count(), 1);
       await shot("coincident-ar");
     }
     if (width === 390 || width === 1440) {
@@ -279,7 +279,7 @@ try {
         mimeType: "application/json",
         buffer: Buffer.from("{}"),
       });
-      await page.getByRole("status").waitFor();
+      await page.getByRole("alert").waitFor();
       await page.evaluate(() => localStorage.setItem("atlas.v1", "bad"));
       await page.reload();
       await page.getByRole("alert").waitFor();

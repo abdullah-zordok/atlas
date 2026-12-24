@@ -52,7 +52,6 @@ import {
   create,
   cost,
   total,
-  next,
   localDate,
   valid,
   importTrip,
@@ -60,6 +59,7 @@ import {
 } from "./domain";
 import { canUndoRepair } from "./repair";
 import { minimum } from "./ledger.ts";
+import { startAfter } from "./transit";
 import { mountCloud } from "../cloud/client.ts";
 import { snapshot } from "./snapshot.ts";
 import "./reading.css";
@@ -927,14 +927,20 @@ function App() {
                           onClick={() =>
                             edit((x) => {
                               const d = x.days[idx];
-                              d.stops.push({
+                              const stop = {
                                 place: i,
-                                start: Math.min(
-                                  1439,
-                                  Math.max(next(d), readyAt(x, idx)),
-                                ),
                                 duration: p.time,
                                 price: p.price,
+                              };
+                              d.stops.push({
+                                ...stop,
+                                start: Math.min(
+                                  1439,
+                                  Math.max(
+                                    startAfter(x, idx, stop),
+                                    readyAt(x, idx),
+                                  ),
+                                ),
                               });
                             })
                           }

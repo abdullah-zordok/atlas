@@ -43,10 +43,17 @@ export type Day = {
   label: string;
 };
 import { validBook, type Book } from "./ledger.ts";
-export type Transit = { mode: "fixed" | "speed"; value: number };
+// Estimate modes derive their minutes from each leg and store no number.
+export const estimates = ["auto", "walk", "ride", "drive"] as const;
+export type Estimate = (typeof estimates)[number];
+export type Transit = { mode: "fixed" | "speed" | Estimate; value: number };
+export const isEstimate = (mode: Transit["mode"]): mode is Estimate =>
+  (estimates as readonly string[]).includes(mode);
 const validTransit = (s: Transit) =>
   Number.isFinite(s.value) &&
-  (s.mode === "fixed"
+  (isEstimate(s.mode)
+    ? s.value === 0
+    : s.mode === "fixed"
     ? num(s.value, 720)
     : s.mode === "speed" &&
       s.value >= 1 &&
@@ -93,6 +100,7 @@ export const day = (): Day => ({
 export const create = (slug: string): Trip => ({
   id: crypto.randomUUID(),
   clock: "iana",
+  transit: { mode: "auto", value: 0 },
   slug,
   name: "",
   date: localDate(),
@@ -273,8 +281,10 @@ export function importTrip(raw: string): Trip {
   )
     throw Error();
   const t: Trip = data.trip;
+  // Only new trips start with travel checks. A file without them stays off.
+  const { transit: _, ...base } = create(t.slug);
   return {
-    ...create(t.slug),
+    ...base,
     ...(data.version >= 8
       ? readStay(t, data.version >= 9, data.version >= 10)
       : {}),

@@ -34,3 +34,6 @@ IANA time zone database release 2026b, public domain time zone data, read from t
 
 The project owner supplied the original folded-map A in public/brand. The header uses mark.svg, the comparison banner uses inverse.svg, and the browser icon is favicon.svg. All three files are used unchanged. Day comparisons reuse the existing local coordinates and Lucide icons.
 
+## Street map
+
+The day route uses [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 6 (BSD-3-Clause, see maplibre-gl.txt). Tiles, fonts, icons and the Bright style come from the public [OpenFreeMap](https://openfreemap.org/) instance, which allows commercial use without a key ([terms](https://openfreemap.org/tos/), checked 24 December 2026). Attribution stays visible on the map: OpenFreeMap © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Shop labels and road shields are removed and place names follow the page language. Lines between stops are straight and are not directions.

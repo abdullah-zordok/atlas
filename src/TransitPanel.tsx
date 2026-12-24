@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Footprints, Undo2, ChevronDown, ArrowRight } from "lucide-react";
-import { town, type Trip, type Transit } from "./domain";
+import { estimates, isEstimate, town, type Trip, type Transit } from "./domain";
 import { city } from "./data";
 import { section, setTransit, undoTransit } from "./transit";
-import { Sketch, words, segmentInfo as info } from "./Sketch";
+import { byMode, needed, Sketch, words, segmentInfo as info } from "./Sketch";
 import "./transit.css";
 type Props = {
   trip: Trip;
@@ -12,16 +12,28 @@ type Props = {
   edit: (fn: (x: Trip) => void) => void;
 };
 export { info };
+const modeName = (l: number, mode: Transit["mode"] | "off") =>
+  ({
+    auto: ["Automatic", "تلقائي"],
+    walk: ["On foot", "سيرًا"],
+    ride: ["Public transport", "مواصلات عامة"],
+    drive: ["Car or taxi", "سيارة أو تاكسي"],
+    fixed: ["Fixed time", "مهلة ثابتة"],
+    speed: ["By speed", "حسب السرعة"],
+    off: ["Off", "معطّل"],
+  })[mode][l];
 export function TransitPanel(props: Props) {
   const { trip, i, l, edit } = props,
     { t, n } = words(l),
     active = trip.transit;
   const [open, toggle] = useState(false);
   const label = !active
-    ? t("Off", "معطّل")
+    ? modeName(l, "off")
     : active.mode === "fixed"
       ? n(active.value) + t(" min", " د")
-      : n(active.value) + t(" km/h", " كم/س");
+      : active.mode === "speed"
+        ? n(active.value) + t(" km/h", " كم/س")
+        : modeName(l, active.mode);
   return (
     <div className="transit">
       <div className="triggers">
@@ -34,6 +46,16 @@ export function TransitPanel(props: Props) {
           {t("Between visits", "وقت الانتقال بين الزيارات")} · {label}
           <ChevronDown size={15} />
         </button>
+        {!active && !open && (
+          <button
+            className="transitOn"
+            onClick={() =>
+              edit((x) => setTransit(x, { mode: "auto", value: 0 }))
+            }
+          >
+            {t("Turn on travel estimates", "تفعيل تقدير وقت الانتقال")}
+          </button>
+        )}
         {trip.priorTransit !== undefined && (
           <button
             className="undoTransit"
@@ -61,22 +83,24 @@ export function TransitPanel(props: Props) {
 }
 function Editor({ trip, i, l, edit, close }: Props & { close: () => void }) {
   const { t, n, distance, clock } = words(l);
-  const [mode, setMode] = useState<"off" | "fixed" | "speed">(
-    trip.transit?.mode ?? "fixed",
+  const [mode, setMode] = useState<"off" | Transit["mode"]>(
+    trip.transit?.mode ?? "auto",
   );
-  const [raw, input] = useState(String(trip.transit?.value ?? 20));
+  const [raw, input] = useState(String(trip.transit?.value ?? 0));
   const [selected, pick] = useState(0);
   const fixed = mode === "fixed",
     value = Number(raw),
-    off = mode === "off";
+    off = mode === "off",
+    estimated = mode !== "off" && isEstimate(mode);
   const valid =
     off ||
+    estimated ||
     (raw !== "" &&
       (fixed
         ? Number.isInteger(value) && value >= 0 && value <= 720
         : value >= 1 && value <= 120 && Number.isInteger(value * 10)));
   const setting: Transit | undefined =
-    !valid || off ? undefined : { mode, value };
+    !valid || off ? undefined : { mode, value: estimated ? 0 : value };
   const d = trip.days[i],
     slug = town(trip, i),
     c = city(slug);
@@ -101,7 +125,7 @@ function Editor({ trip, i, l, edit, close }: Props & { close: () => void }) {
       </div>
       <div className="transitPick">
         <div>
-          {(["off", "fixed", "speed"] as const).map((v) => (
+          {([...estimates, "fixed", "speed", "off"] as const).map((v) => (
             <button
               key={v}
               aria-pressed={mode === v}
@@ -113,20 +137,18 @@ function Editor({ trip, i, l, edit, close }: Props & { close: () => void }) {
                       ? trip.transit.value
                       : v === "fixed"
                         ? 20
-                        : 5,
+                        : v === "speed"
+                          ? 5
+                          : 0,
                   ),
                 );
               }}
             >
-              {v === "off"
-                ? t("Off", "تعطيل")
-                : v === "fixed"
-                  ? t("Fixed time", "مهلة ثابتة")
-                  : t("By speed", "حسب السرعة")}
+              {modeName(l, v)}
             </button>
           ))}
         </div>
-        {!off && (
+        {!off && !estimated && (
           <label>
             {fixed ? t("Minutes", "دقائق") : t("Speed · km/h", "السرعة · كم/س")}
             <input
@@ -146,6 +168,17 @@ function Editor({ trip, i, l, edit, close }: Props & { close: () => void }) {
               "Keep the existing schedule without a time allowance.",
               "الاحتفاظ بالجدول دون مهلة إضافية.",
             )
+          : estimated
+            ? (mode === "auto"
+                ? t(
+                    "Up to 20 minutes on foot, public transport beyond that. ",
+                    "سيرًا حتى ٢٠ دقيقة، وما زاد فبالمواصلات العامة. ",
+                  )
+                : "") +
+              t(
+                "An estimate from the straight-line distance plus usual detours and waiting. Not live routing.",
+                "تقدير من المسافة المستقيمة مع زيادة معتادة للالتفاف والانتظار. ليس ملاحة حية.",
+              )
           : fixed
             ? t(
                 "Use the same minutes between every pair, even at one location.",
@@ -196,8 +229,7 @@ function Editor({ trip, i, l, edit, close }: Props & { close: () => void }) {
                     </b>
                   </span>
                   <small>
-                    <bdi>{distance(s.dist)}</bdi> · {n(s.required)}{" "}
-                    {t("min needed", "د مطلوبة")}
+                    <bdi>{distance(s.dist)}</bdi> · {needed(l, s)}
                   </small>
                   <em>{info(l, s)}</em>
                 </button>
@@ -219,6 +251,7 @@ function Editor({ trip, i, l, edit, close }: Props & { close: () => void }) {
                   {clock(leg.a.start + leg.a.duration)} – {clock(leg.b.start)}
                 </bdi>{" "}
                 · {distance(leg.dist)}
+                {estimated && <small>{byMode(l, leg.dist)}</small>}
               </div>
             </div>
           </div>

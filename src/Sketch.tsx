@@ -1,8 +1,9 @@
-import type { Segment } from "./transit";
+import { estimate, type Segment, type Travel } from "./transit";
 import { Route } from "lucide-react";
 import { type Trip, type Stop, time } from "./domain";
 import { city } from "./data";
 import { project, lengthOf } from "./route";
+import { StreetFrame } from "./StreetFrame";
 export function words(l: number) {
   const locale = l ? "ar-EG" : "en-US";
   const t = (en: string, ar: string) => (l ? ar : en);
@@ -11,6 +12,35 @@ export function words(l: number) {
   const distance = (v: number) => n(v) + " " + t("km", "كم");
   const clock = (v: number) => time(v).replace(/\d/g, (d) => n(+d));
   return { locale, t, n, distance, clock };
+}
+export const travelName = (l: number, by: Travel) =>
+  ({
+    walk: ["on foot", "سيرًا على الأقدام"],
+    ride: ["by public transport", "بالمواصلات العامة"],
+    drive: ["by car or taxi", "بالسيارة أو التاكسي"],
+  })[by][l];
+// "about" stays next to every automatic number: none of them is routed.
+export function needed(l: number, s: Segment) {
+  const { t, n } = words(l);
+  return s.by && s.required
+    ? t("about ", "نحو ") +
+        n(s.required) +
+        t(" min ", " د ") +
+        travelName(l, s.by)
+    : n(s.required) + t(" min needed", " د مطلوبة");
+}
+export function byMode(l: number, dist: number) {
+  const { t, n } = words(l);
+  return [
+    [t("On foot", "سيرًا"), "walk"],
+    [t("Public transport", "مواصلات عامة"), "ride"],
+    [t("Car or taxi", "سيارة"), "drive"],
+  ]
+    .map(
+      ([name, by]) =>
+        name + " ≈ " + n(estimate(dist, by as Travel)) + t(" min", " د"),
+    )
+    .join(" · ");
 }
 export function segmentInfo(l: number, s: Segment) {
   const { t, n } = words(l),
@@ -24,7 +54,9 @@ export function segmentInfo(l: number, s: Segment) {
         (s.short
           ? min(s.short) + t(" short", " ناقصة")
           : s.required === s.available
-            ? t("Exact fit", "تكفي بالضبط")
+            ? s.by
+              ? t("Just enough", "تكفي دون زيادة")
+              : t("Exact fit", "تكفي بالضبط")
             : min(s.available - s.required) + t(" spare", " فائضة"));
 }
 export function Sketch({
@@ -35,6 +67,7 @@ export function Sketch({
   short = false,
   proposed = false,
   slug = trip.slug,
+  street = false,
 }: {
   trip: Trip;
   l: number;
@@ -43,6 +76,7 @@ export function Sketch({
   short?: boolean;
   proposed?: boolean;
   slug?: string;
+  street?: boolean;
 }) {
   const places = city(slug).places,
     { t, n, distance } = words(l);
@@ -54,17 +88,7 @@ export function Sketch({
     if (group) group.indices.push(i);
     else groups.push({ x, y, indices: [i] });
   });
-  return (
-    <figure className="sketch">
-      <figcaption>
-        <span>
-          <Route size={17} />
-          {proposed
-            ? t("Proposed route", "المسار المقترح")
-            : t("Day route", "مسار اليوم")}
-        </span>
-        <bdi>{distance(lengthOf(slug, stops))}</bdi>
-      </figcaption>
+  const drawing = (
       <svg
         viewBox="0 0 336 212"
         role="img"
@@ -168,10 +192,35 @@ export function Sketch({
           </g>
         ))}
       </svg>
+  );
+  return (
+    <figure className="sketch">
+      <figcaption>
+        <span>
+          <Route size={17} />
+          {proposed
+            ? t("Proposed route", "المسار المقترح")
+            : t("Day route", "مسار اليوم")}
+        </span>
+        <bdi>{distance(lengthOf(slug, stops))}</bdi>
+      </figcaption>
+      {street && stops.length ? (
+        <StreetFrame
+          places={places}
+          stops={stops.map((o) => o.place)}
+          focus={focus}
+          short={short}
+          l={l}
+        >
+          {drawing}
+        </StreetFrame>
+      ) : (
+        drawing
+      )}
       <small>
         {t(
-          "Straight lines from stop 1 · Not for navigation",
-          "خطوط مستقيمة من المحطة ١ · ليست للملاحة",
+          "Straight lines between stops, not a street route · Not for navigation",
+          "خطوط مستقيمة بين المحطات وليست مسار الشوارع · ليست للملاحة",
         )}
         {places.some((_, i) => !stops.some((o) => o.place === i)) &&
           t(

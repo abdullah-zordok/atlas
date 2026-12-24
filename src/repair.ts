@@ -19,7 +19,8 @@ export const repairKey = (t: Trip, i: number) =>
     ]),
   ]);
 type Obstacle = "fixed" | "linked" | "clock" | "arrival" | "departure" | "end";
-export function repairPlan(t: Trip, i: number) {
+// `first` keeps every earlier visit untouched and starts moving from there.
+export function repairPlan(t: Trip, i: number, first = 0) {
   const d = t.days[i];
   if (!t.transit || !d?.stops.length) return { state: "none" } as const;
   const before = d.stops,
@@ -42,13 +43,17 @@ export function repairPlan(t: Trip, i: number) {
       zone = zones[town(t, i)];
     for (const [k, s] of before.entries()) {
       cursor = k;
+      if (k < first) {
+        after.push(s);
+        continue;
+      }
       const prev = after.at(-1);
       const minimum = prev
         ? prev.start + prev.duration + section(t, i, prev, s).required
         : from;
-      const first = Math.max(s.start, minimum);
+      const earliest = Math.max(s.start, minimum);
       let candidate: Stop | undefined;
-      for (let start = first; start + s.duration <= to; start++) {
+      for (let start = earliest; start + s.duration <= to; start++) {
         const begin = resolveLocal(date, start, zone),
           end = resolveLocal(date, start + s.duration, zone);
         if (
@@ -72,7 +77,7 @@ export function repairPlan(t: Trip, i: number) {
       if (!candidate)
         return block(
           k,
-          first + s.duration > to ? (to < 1440 ? "departure" : "end") : "clock",
+          earliest + s.duration > to ? (to < 1440 ? "departure" : "end") : "clock",
           to,
         );
       after.push(candidate);
@@ -93,9 +98,14 @@ export function repairPlan(t: Trip, i: number) {
     afterEnd: finish(after),
   } as const;
 }
-export function applyRepair(t: Trip, i: number, expected: string) {
+export function applyRepair(
+  t: Trip,
+  i: number,
+  expected: string,
+  first = 0,
+) {
   if (expected !== repairKey(t, i)) return false;
-  const plan = repairPlan(t, i);
+  const plan = repairPlan(t, i, first);
   if (plan.state !== "ready") return false;
   const starts = plan.before.map((s) => s.start);
   t.days[i].stops = plan.after;

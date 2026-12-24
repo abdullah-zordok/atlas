@@ -21,11 +21,17 @@ This portfolio demo runs in the browser. Use sample data only.
 
 [Asset credits and licensing](ASSETS.md)
 
+## Travel time and the street map
+
+New trips check the time between visits. Each leg shows an estimate on foot, by public transport or by car, worked out from the straight-line distance plus a usual detour and waiting time (`src/transit.ts`). It is not routing, and the interface says so. A short gap gets a warning and a button that moves the next visit later. Fixed visits never move. Trips saved or imported without a travel check stay off until someone turns it on.
+
+The day route is drawn over a MapLibre GL map with [OpenFreeMap](https://openfreemap.org/) tiles, loaded only when the map is near the screen. Opening an itinerary or summary therefore sends tile requests to tiles.openfreemap.org. No key is needed. Without tiles or WebGL, and in print, the original diagram is shown.
+
 ## ATLAS trip snapshots
 
 The planner keeps working locally. Save now sends the current normalized ATLAS trips, language, selected city and bookmarks only after confirmation. This includes trips already imported into the planner. The upload omits source files, undo history, trip names, day notes and traveler aliases. Expense descriptions become numbered labels. Restore replaces this browser's ATLAS data with that sanitized copy. Keep a local JSON export if you need the original labels. Reset removes only the planner's atlas.v1 key through the app adapter.
 
-The server checks trip and participant references, expense splits, schedule overlaps, transfer constraints, enabled travel gaps and local clock ambiguity. Resolve conflicts before saving. Legacy clocks remain unresolved until the planner converts them. Budget totals are per trip in whole currency units. Actual spending, settlement amounts and traveler balances are integer cents. The server recomputes these values on every snapshot. There is no cross-currency grand total. Snapshots are limited to 512 KiB and 2,500 derived rows.
+The server checks trip and participant references, expense splits, schedule overlaps, transfer constraints, travel gaps the traveler set as minutes or speed, and local clock ambiguity. Resolve conflicts before saving. Legacy clocks remain unresolved until the planner converts them. Budget totals are per trip in whole currency units. Actual spending, settlement amounts and traveler balances are integer cents. The server recomputes these values on every snapshot. There is no cross-currency grand total. Snapshots are limited to 512 KiB and 2,500 derived rows.
 
 For local verification run npm test, npm run build and node --experimental-strip-types --test qa/domain-cloud.test.mjs with Node 24. The fixture in qa/fixture.mjs exercises a Paris to Dubai overnight transfer, two visits and a three-person split. To verify the toolbar in a configured test workspace, save a valid demo trip, change a visit, restore, reopen the itinerary and compare the times, expense shares and calendar export.
 

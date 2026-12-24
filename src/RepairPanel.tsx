@@ -1,8 +1,8 @@
 import { useState, useRef } from "react";
 import { Clock3, Undo2 } from "lucide-react";
-import { town, type Trip } from "./domain";
+import { isEstimate, town, type Trip } from "./domain";
 import { city } from "./data";
-import { words } from "./Sketch";
+import { travelName, words } from "./Sketch";
 import { section } from "./transit";
 import {
   applyRepair,
@@ -33,7 +33,8 @@ export function RepairPanel({ trip, i, l, edit, begin, reset, locate }: Props) {
   const back =
     trip.repairBack?.i === i && canUndoRepair(trip) ? trip.repairBack : null;
   const plan = review === key ? repairPlan(trip, i) : null;
-  if (!review && !back && (!trip.transit || !stops.length)) return null;
+  // Travel checks are on for new trips, so stay quiet until a gap needs repair.
+  if (!review && !back && repairPlan(trip, i).state === "none") return null;
   const focus = () => {
     const previous = document.activeElement;
     requestAnimationFrame(() => {
@@ -217,7 +218,15 @@ export function RepairPanel({ trip, i, l, edit, begin, reset, locate }: Props) {
                 </div>
               ))}
               <p>
-                {trip.transit?.mode === "speed"
+                {trip.transit && isEstimate(trip.transit.mode)
+                  ? trip.transit.mode === "auto"
+                    ? t(
+                        "Estimated on foot or by public transport",
+                        "تقدير سيرًا أو بالمواصلات العامة",
+                      )
+                    : t("Estimated ", "تقدير الانتقال ") +
+                      travelName(l, trip.transit.mode as "walk")
+                  : trip.transit?.mode === "speed"
                   ? t("Straight-line estimate at ", "تقدير بخط مستقيم بسرعة ") +
                     n(trip.transit.value) +
                     t(" km/h", " كم/س")

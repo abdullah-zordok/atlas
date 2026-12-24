@@ -129,6 +129,7 @@ export function Summary({
           )}
           {!!d.stops.length && (
             <Sketch
+              street
               trip={trip}
               slug={town(trip, i)}
               l={l}

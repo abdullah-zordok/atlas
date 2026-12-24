@@ -427,6 +427,8 @@ test("malformed records rejected", () => {
 import { proposal, applyFlex, undoFlex, current } from "../src/flex.ts";
 function flexible() {
   const t = logged();
+  // These cases predate the default travel estimate and set their own gaps.
+  delete t.transit;
   t.days[0].stops = [
     { place: 0, start: 540, duration: 90, price: 40, fixed: true },
     { place: 1, start: 660, duration: 150, price: 25 },
@@ -1442,4 +1444,116 @@ test("calendar escapes text and folds by UTF-8 bytes with CRLF", () => {
     Buffer.from(wrapped).toString().replace(/\r\n /g, ""),
     "SUMMARY:" + escaped,
   );
+});
+
+import { estimate, startAfter, travelBy } from "../src/transit.ts";
+import { snapshot } from "../src/snapshot.ts";
+import { fixture } from "./fixture.mjs";
+import { project as projectServer } from "../server/domain.ts";
+function paris(...stops) {
+  const t = create("paris");
+  t.days[0].stops = stops.map(([place, start, duration, fixed]) => ({
+    place,
+    start,
+    duration,
+    price: 0,
+    ...(fixed ? { fixed } : {}),
+  }));
+  return t;
+}
+test("new trips warn by default when the gap is shorter than the estimate", () => {
+  // Reported case: Eiffel Tower to the Louvre, 3.04 km with 5 minutes free.
+  const t = paris([0, 540, 90], [1, 635, 150]);
+  assert.deepEqual(t.transit, { mode: "auto", value: 0 });
+  const leg = section(t, 0, ...t.days[0].stops);
+  assert.equal(leg.available, 5);
+  assert.equal(leg.by, "ride");
+  assert.equal(leg.required, 30);
+  assert.equal(leg.short, 25);
+  assert.ok(valid(t));
+});
+test("travel estimates differ by mode, stay rounded and cost nothing on the spot", () => {
+  for (const mode of ["walk", "ride", "drive"]) {
+    assert.equal(estimate(0, mode), 0);
+    for (const dist of [0.01, 0.6, 3.04, 12])
+      assert.equal(estimate(dist, mode) % 5, 0);
+    assert.ok(estimate(12, mode) > estimate(3, mode));
+  }
+  assert.ok(estimate(3.04, "walk") > estimate(3.04, "ride"));
+  assert.equal(travelBy(0.5, "auto"), "walk");
+  assert.equal(travelBy(3, "auto"), "ride");
+  assert.equal(travelBy(3, "drive"), "drive");
+  const t = paris([0, 540, 90], [1, 635, 150]);
+  t.transit = { mode: "walk", value: 5 };
+  assert.ok(!valid(t));
+});
+test("one-tap fix moves the next visit, and later ones only when they must", () => {
+  const t = paris([0, 540, 90], [1, 635, 60], [2, 720, 60], [3, 1000, 45]);
+  const key = repairKey(t, 0),
+    before = structuredClone(t.days[0].stops);
+  assert.ok(applyRepair(t, 0, key, 1));
+  const starts = t.days[0].stops.map((s) => s.start);
+  assert.equal(starts[0], 540);
+  assert.equal(starts[1], 660);
+  assert.ok(starts[2] > 720);
+  assert.equal(starts[3], 1000);
+  for (let k = 1; k < 4; k++) {
+    const [a, b] = t.days[0].stops.slice(k - 1, k + 1);
+    assert.equal(section(t, 0, a, b).short, 0);
+    assert.ok(!overlap(t.days[0], b));
+  }
+  assert.ok(undoRepair(t, t.repairBack.after));
+  assert.deepEqual(t.days[0].stops, before);
+});
+test("one-tap fix leaves earlier legs alone and never pushes into a fixed visit", () => {
+  const early = paris([0, 540, 90], [1, 635, 60], [2, 700, 60]);
+  assert.ok(applyRepair(early, 0, repairKey(early, 0), 2));
+  assert.equal(early.days[0].stops[1].start, 635);
+  const t = paris([0, 540, 90], [1, 635, 60], [2, 720, 60, true]);
+  const saved = structuredClone(t);
+  const plan = repairPlan(t, 0, 1);
+  assert.equal(plan.state, "blocked");
+  assert.equal(plan.reason, "fixed");
+  assert.equal(plan.index, 2);
+  assert.ok(!applyRepair(t, 0, repairKey(t, 0), 1));
+  assert.deepEqual(t, saved);
+});
+test("a place added from the guide starts after the journey, not inside it", () => {
+  const t = create("cairo");
+  t.days[0].stops = [{ place: 1, start: 540, duration: 60, price: 0 }];
+  const stop = { place: 2, duration: 60, price: 0 };
+  const start = startAfter(t, 0, stop);
+  assert.ok(start > 630);
+  assert.equal(
+    section(t, 0, t.days[0].stops[0], { ...stop, start }).short,
+    0,
+  );
+  delete t.transit;
+  assert.equal(startAfter(t, 0, stop), 630);
+});
+test("trips with travel checks off stay off in files, copies and the cloud", () => {
+  const t = paris([0, 540, 90], [1, 635, 150]);
+  setTransit(t);
+  assert.equal(t.transit, undefined);
+  assert.deepEqual(t.priorTransit, { mode: "auto", value: 0 });
+  assert.equal(section(t, 0, ...t.days[0].stops).short, 0);
+  assert.equal(
+    importTrip(JSON.stringify({ version: 7, trip: t })).transit,
+    undefined,
+  );
+  const state = { active: t.id, lang: 0, selected: "paris", saved: [] };
+  assert.ok(!("transit" in snapshot({ ...state, trips: [t] }).trips[0]));
+  t.transit = { mode: "drive", value: 0 };
+  assert.deepEqual(
+    importTrip(JSON.stringify({ version: 7, trip: t })).transit,
+    t.transit,
+  );
+  assert.deepEqual(snapshot({ ...state, trips: [t] }).trips[0].transit, t.transit);
+});
+test("cloud save accepts an estimate warning but still enforces a chosen gap", () => {
+  const t = paris([0, 540, 90], [1, 635, 150]);
+  const input = { ...fixture(), active: t.id, trips: [t] };
+  assert.equal(projectServer(input, null).tables.activities.length, 2);
+  t.transit = { mode: "fixed", value: 20 };
+  assert.throws(() => projectServer(input, null), /Travel gap/);
 });

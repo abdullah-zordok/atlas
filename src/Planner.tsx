@@ -1,4 +1,4 @@
-import { Sketch, words } from "./Sketch";
+import { byMode, needed, Sketch, words } from "./Sketch";
 import {
   applyFlex,
   undoFlex,
@@ -10,14 +10,18 @@ import {
 } from "./flex";
 import "./flex.css";
 import { RepairPanel } from "./RepairPanel";
+import { applyRepair, canUndoRepair, repairKey, repairPlan, undoRepair } from "./repair";
 import { TransitPanel, info } from "./TransitPanel";
 import { section } from "./transit";
 import { Queue } from "./Queue";
 import { booked, discardCopy, unchanged } from "./reschedule";
-import React, { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowDown,
+  Car,
+  Footprints,
+  TrainFront,
   Trash2,
   LockKeyhole,
   Route,
@@ -28,7 +32,7 @@ import {
   ChevronDown,
   Plus,
 } from "lucide-react";
-import { town } from "./domain";
+import { isEstimate, town } from "./domain";
 import { city } from "./data";
 import { type Trip, type Stop, cost, move, time } from "./domain";
 import {
@@ -45,6 +49,116 @@ type DayProps = Props & {
   edit: (f: (x: Trip) => void) => void;
   add: () => void;
 };
+const travelIcon = { walk: Footprints, ride: TrainFront, drive: Car };
+
+// The warning under a leg that is too short, with the smallest change that
+// solves it: this visit moves later, and later ones only as far as they must.
+function LegFix({
+  trip,
+  l,
+  i,
+  k,
+  edit,
+  begin,
+}: Pick<DayProps, "trip" | "l" | "i" | "edit"> & {
+  k: number;
+  begin: () => void;
+}) {
+  const { t, n, clock } = words(l);
+  const [done, finish] = useState<string>();
+  const box = useRef<HTMLDivElement>(null);
+  const stops = trip.days[i].stops,
+    names = city(town(trip, i)).places,
+    name = (j: number) => names[stops[j].place].name[l];
+  const min = (v: number) => n(v) + t(" min", " د");
+  const back = trip.repairBack;
+  const refocus = () => requestAnimationFrame(() => box.current?.focus());
+  if (done && back?.after === done && canUndoRepair(trip))
+    return (
+      <div className="legFix done" role="status" tabIndex={-1} ref={box}>
+        <p>
+          <b>
+            {name(k)} · <bdi>{clock(stops[k].start)}</bdi>
+          </b>
+          {t("Moved later to allow for travel.", "تأخّر الموعد ليكفي الانتقال.")}
+        </p>
+        <button
+          onClick={() => {
+            begin();
+            edit((x) => undoRepair(x, done));
+            refocus();
+          }}
+        >
+          <Undo2 size={16} />
+          {t("Undo", "تراجع")}
+        </button>
+      </div>
+    );
+  const leg = section(trip, i, stops[k - 1], stops[k]);
+  if (!trip.transit || !leg.short || leg.uncertain) return null;
+  const plan = repairPlan(trip, i, k);
+  const others =
+    plan.state === "ready"
+      ? plan.delays.filter((v, j) => v && j !== k).length
+      : 0;
+  return (
+    <div className="legFix" tabIndex={-1} ref={box}>
+      <TriangleAlert size={19} aria-hidden />
+      <p>
+        <b>{t("Not enough time to get there", "الوقت لا يكفي للوصول")}</b>
+        {t("You need ", "تحتاج إلى ") +
+          (isEstimate(trip.transit.mode) ? t("about ", "نحو ") : "") +
+          min(leg.required) +
+          (leg.available < 0
+            ? t(", but the visits overlap by ", "، والزيارتان متداخلتان بمقدار ") +
+              min(-leg.available)
+            : t(" and have ", " والمتاح ") + min(leg.available)) +
+          "."}
+        {plan.state === "blocked" &&
+          " " +
+            (plan.reason === "fixed" || plan.reason === "linked"
+              ? plan.index === k
+                ? t(
+                    "This visit has a fixed time. Start or shorten the previous one earlier.",
+                    "موعد هذه الزيارة مثبّت. قدّم الزيارة السابقة أو قصّر مدتها.",
+                  )
+                : t("Moving it would run into the fixed visit: ", "تأخيرها يتعارض مع زيارة مثبّتة: ") +
+                  name(plan.index) +
+                  t(
+                    ". Shorten a visit or move one to another day.",
+                    ". قصّر زيارة أو انقلها إلى يوم آخر.",
+                  )
+              : t(
+                  "There is no room later in this day. Shorten a visit or move one to another day.",
+                  "لا متسع لاحقًا في هذا اليوم. قصّر زيارة أو انقلها إلى يوم آخر.",
+                ))}
+        {others > 0 &&
+          " " +
+            t("Later visits that also move: ", "زيارات لاحقة ستتأخر أيضًا: ") +
+            n(others) +
+            "."}
+      </p>
+      {plan.state === "ready" && (
+        <button
+          className="primary"
+          onClick={() => {
+            begin();
+            const expected = repairKey(trip, i);
+            edit((x) => {
+              if (applyRepair(x, i, expected, k)) finish(x.repairBack!.after);
+            });
+            refocus();
+          }}
+        >
+          <Clock3 size={16} />
+          {t("Move to ", "انقلها إلى ")}
+          <bdi>{clock(plan.after[k].start)}</bdi>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
   const { t, n, distance, clock } = words(l),
     d = trip.days[i],
@@ -139,6 +253,7 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
               };
               const last = d.stops[k - 1],
                 leg = last ? section(trip, i, last, o) : undefined;
+              const LegIcon = leg?.by ? travelIcon[leg.by] : Route;
               return (
                 <div className="event" key={k}>
                   {leg && (
@@ -171,13 +286,13 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
                           );
                       }}
                     >
-                      <Route size={16} />
+                      <LegIcon size={16} />
                       <span>
                         {distance(leg.dist)}
                         {trip.transit && (
                           <>
                             {" "}
-                            · {n(leg.required)} {t("min needed", "د مطلوبة")}
+                            · {needed(l, leg)}
                           </>
                         )}
                       </span>
@@ -189,6 +304,16 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
                         </b>
                       ) : null}
                     </button>
+                  )}
+                  {leg && (
+                    <LegFix
+                      {...{ trip, l, i, k, edit }}
+                      begin={() => {
+                        show(false);
+                        expand(-1);
+                        remember(null);
+                      }}
+                    />
                   )}
                   <div className="eventBody">
                     <span className="marker">{n(k + 1)}</span>
@@ -353,6 +478,7 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
           </div>
           <div className="routePanel">
             <Sketch
+              street
               trip={trip}
               stops={route}
               slug={town(trip, i)}
@@ -371,6 +497,14 @@ export function Timeline({ trip, l, money, i, date, edit, add }: DayProps) {
                 {places[route[focus + 1].place].name[l]} ·{" "}
                 {distance(
                   section(trip, i, route[focus], route[focus + 1]).dist,
+                )}
+                {trip.transit && isEstimate(trip.transit.mode) && (
+                  <small>
+                    {byMode(
+                      l,
+                      section(trip, i, route[focus], route[focus + 1]).dist,
+                    )}
+                  </small>
                 )}
               </div>
             )}

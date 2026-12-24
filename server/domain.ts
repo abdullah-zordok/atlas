@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { snapshot } from "../src/snapshot.ts";
-import { valid, town, total, cost, type Trip } from "../src/domain.ts";
+import { valid, town, total, cost, isEstimate, type Trip } from "../src/domain.ts";
 import { balances, blankBook } from "../src/ledger.ts";
 import { calendar, issues, zones } from "../src/zones.ts";
 import { city } from "../src/data.ts";
@@ -116,7 +116,8 @@ export function project(
       });
       d.stops.forEach((s, k) => {
         if (conflicts(t, i, k)) throw Error("Visit conflict");
-        if (k && t.transit) {
+        // Minutes the traveler set are a rule. Our own estimate only warns.
+        if (k && t.transit && !isEstimate(t.transit.mode)) {
           const gap = section(t, i, d.stops[k - 1], s);
           if (gap.short || gap.uncertain) throw Error("Travel gap");
         }
