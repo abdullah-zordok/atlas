@@ -609,16 +609,22 @@ form p {
   .map {
     position: relative;
     width: 100%;
-    height: clamp(185px, 55vw, 300px);
+    /* The whole globe with its rings, so no coast or pin is cut off. */
+    --globe: min(62vw, 340px);
+    height: calc(var(--globe) + 36px);
   }
   .globe,
   [dir="rtl"] .globe {
-    width: min(109vw, 600px);
+    width: var(--globe);
     left: 50%;
     right: auto;
-    top: auto;
-    bottom: 4px;
-    transform: translateX(-50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow:
+      0 0 0 5px #edf5fa,
+      0 0 0 6px #b7d2e5,
+      0 0 0 13px #edf5fa,
+      0 0 0 14px #d3e5f0;
   }
   .pin span {
     font-size: 11px;

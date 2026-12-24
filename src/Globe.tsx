@@ -33,7 +33,7 @@ const grid = geoGraticule10();
 let detailed: GeoPermissibleObjects[] | undefined;
 const target = (c: Destination): [number, number] => [
   c.lon - 12,
-  matchMedia("(max-width:700px)").matches ? c.lat + 31 : c.lat * 0.62,
+  c.lat * 0.62,
 ];
 export function Globe({
   c,
